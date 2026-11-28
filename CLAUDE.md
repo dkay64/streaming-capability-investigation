@@ -15,7 +15,7 @@ The workspace also serves as:
 
 ## 2. Current status (one line; details in `CURRENT-STATUS.md`)
 
-The comprehensive investigation is **paused after Phase 2 Checkpoint 1**. B2-pre was skipped. Checkpoint 2, the formal Phase 3 checklist (`14-phase3-obs-setup-checklist.md`, not yet created) and all later phases are pending. One informal recording and one informal Twitch stream have been done; they are **not** benchmarks. Task 2 (the pre-stream checker) is deferred and not started. Task 3 (public release) is complete: the repository was published on 2026-11-27. An informal OBS GPU-preference test is planned, and a separate engineering project is not yet introduced. The user's intended order of work is in `CURRENT-STATUS.md` §8. Task numbers differ between documents, so match tasks by name.
+The comprehensive investigation is **paused after Phase 2 Checkpoint 1**. B2-pre was skipped. Checkpoint 2, the formal Phase 3 checklist (`14-phase3-obs-setup-checklist.md`, not yet created) and all later phases are pending. One informal recording and one informal Twitch stream have been done; they are **not** benchmarks. Task 2 (the pre-stream checker) was explored on 2026-11-27 and continues as the separate project `streamready` (`%USERPROFILE%\Documents\PersonalProjects\streamready`; documentation only, no code). Task 3 (public release) is complete: the repository was published on 2026-11-27. An informal OBS GPU-preference test is planned, and a separate engineering project is not yet introduced. The user's intended order of work is in `CURRENT-STATUS.md` §8. Task numbers differ between documents, so match tasks by name.
 
 The working location is `%USERPROFILE%\Documents\PersonalProjects\streaming-capability-investigation` (since 2026-11-27). Earlier copies (`…\streaming-audit…`, renamed `…_SUPERSEDED_2026-11-26` and `ARCHIVED_streaming-audit_2026-11-27`) are superseded; never edit them (`CURRENT-STATUS.md` §7).
 
@@ -62,7 +62,7 @@ Always start with `CURRENT-STATUS.md`. Then:
 | Does a proposed action need approval? | `procedures/SAFETY-AND-PRIVACY.md` | `01` §11 |
 | Explain the project or a file to a newcomer | `docs/START-HERE.md` | `WORKSPACE-INDEX.md` §3 |
 | Results of the informal OBS GPU-preference test | `CURRENT-STATUS.md` §1 (that row), `docs/OPEN-ITEMS.md` O-1/O-2 | `docs/FINDINGS-AND-LIMITATIONS.md` §5 (the earlier counters to compare against) |
-| Pre-stream readiness checker (Task 2) | `tasks/pre-stream-readiness-checker.md` | Do not implement without a request. It goes in a separate repository |
+| Pre-stream readiness checker (Task 2; now `streamready`) | `tasks/pre-stream-readiness-checker.md` §6–§7 | Work happens in `%USERPROFILE%\Documents\PersonalProjects\streamready` (its own `CLAUDE.md`), not here. Do not build without a request |
 | Public repository (Task 3): what was withheld, publishing updates | `docs/PUBLIC-RELEASE-NOTES.md`, `tasks/public-repository-preparation.md` §5 | `private/PUBLIC-RELEASE-MANIFEST.md`. Never run Git or publish without an explicit request |
 | A task needs an unredacted value (user name, ISP, region, and so on) | `private/REDACTION-MAP.md` (local only) | `private/originals/`. Never copy the value into tracked files |
 | New engineering project | `procedures/SESSION-WORKFLOW.md` §5 | Ask the user for its context first. It goes in a separate repository |

@@ -185,7 +185,7 @@ All were written on 2026-11-26. Some received short, dated notes later (for exam
 | File | What it is for |
 |---|---|
 | `tasks/full-investigation.md` | The paused investigation: where it stopped and what changed since |
-| `tasks/pre-stream-readiness-checker.md` | A planned "run before every stream" check. Not started; it will be built in its own repository |
+| `tasks/pre-stream-readiness-checker.md` | A planned "run before every stream" check, broadened on 2026-11-27 into a beginner-friendly tool called `streamready` that will live in its own repository. Only planning documents exist so far |
 | `tasks/public-repository-preparation.md` | The work that made this folder safe and presentable as a public GitHub repository, and its record. **Done**; first published 2026-11-27 |
 | `procedures/SESSION-WORKFLOW.md` | How a work session should start, hand off and update the documents |
 | `procedures/SAFETY-AND-PRIVACY.md` | What needs the owner's approval, what is never allowed, and what must be kept private |
@@ -239,7 +239,7 @@ What the files inside contain:
 
 - `14-phase3-obs-setup-checklist.md`: the next investigation report, reserved until that work resumes.
 - `.env`: not needed. Nothing here uses secret keys or configuration variables, and credentials must never be stored in this folder.
-- Folders for separate projects: the pre-stream checker and the separate engineering project will each get **their own repository outside this folder** (`docs/DECISIONS-LOG.md` D-27).
+- Folders for separate projects: the pre-stream checker and the separate engineering project each get **their own repository outside this folder** (`docs/DECISIONS-LOG.md` D-27). The checker's planning folder, `streamready`, was created on 2026-11-27 next to this one; it is not published and contains no code yet. The engineering project has not started.
 
 ## 6. Reading paths by goal
 

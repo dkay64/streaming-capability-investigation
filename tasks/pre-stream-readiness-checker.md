@@ -1,7 +1,8 @@
 # Task 2: Pre-Stream Readiness Checker
 
-**Status:** DEFERRED — not started. **No design, thresholds, scripts or execution prompt exist.**
-This file records only the purpose, the boundaries and preliminary considerations. Do not implement it, and do not perform any of its checks, without an explicit request.
+**Status:** **EXPLORED (2026-11-27); continued as the separate project `streamready`** at `%USERPROFILE%\Documents\PersonalProjects\streamready`. That folder holds documentation only (research, draft specification, architecture, roadmap, open decisions); **no code exists and nothing has been built** (§6–§7).
+*(Original status, kept for history: "DEFERRED — not started. No design, thresholds, scripts or execution prompt exist.")*
+This file records the original purpose, boundaries and preliminary considerations. Do not implement anything, or perform any of its checks, without an explicit request.
 
 ## 1. Purpose
 
@@ -42,7 +43,7 @@ These came up in the planning conversations [CHAT]. They are **not** finalized r
 
 ## 4a. Decisions and context added 2026-11-27 [USER]
 
-- **Location:** the checker will be built in its **own separate repository or folder**, outside this workspace (`docs/DECISIONS-LOG.md` D-27). Its name and location are not decided yet.
+- **Location:** the checker will be built in its **own separate repository or folder**, outside this workspace (`docs/DECISIONS-LOG.md` D-27). Its name and location are not decided yet. *(Decided later on 2026-11-27: `streamready`, at `%USERPROFILE%\Documents\PersonalProjects\streamready`; see §6.)*
 - **Delivery:** it must run before every stream from one or more of Anaconda Prompt, PowerShell, Command Prompt or Claude Code (unchanged from §1). Whether it is a script, a prompt or both is still open.
 - **Timing:** the user intends to start it after public-repository preparation and before resuming the investigation (`CURRENT-STATUS.md` §8). Its thresholds will therefore be **provisional** until the formal benchmarks exist.
 - **Inputs to read at the start:** this file, `docs/FINDINGS-AND-LIMITATIONS.md` §4–§5, the result of the informal OBS GPU-preference test if it has been run, and `WORKSPACE-INDEX.md` §4 (the existing read-only scripts, especially `scripts/check-config.ps1`, which can be copied or adapted, never edited here).
@@ -54,3 +55,22 @@ These came up in the planning conversations [CHAT]. They are **not** finalized r
 - Write its scripts.
 - Write its execution prompt.
 - Run any of its checks.
+
+*(§5 described the boundaries before 2026-11-27. The user then requested an exploration; see §6–§7. Building still needs an explicit request.)*
+
+## 6. Scope change, 2026-11-27 [USER]
+
+The user broadened the checker from a personal pre-stream check into a **product for anyone**:
+- **Users:** people with no background in streaming, PCs or command lines; as few clicks as possible.
+- **Two jobs:** a scan ("can this device stream, and why?") and, when the scan passes, a **live test with real-time metrics** of **one chosen activity at a time** (for example Fortnite, Minecraft, demanding games, FL Studio, Ableton, Spotify), modelled on the user's own informal OBS test (`tonight-stream-notes.txt`).
+- **Surfaces:** a downloadable desktop app (**Windows first**), a product landing website, and a "Try it now" web page that checks what a browser can and links to the app for the rest.
+- **Goals:** portfolio and personal use, a free public tool, and a possible paid product, together.
+- **Location:** its own repository, named `streamready` (`docs/DECISIONS-LOG.md` D-36, D-37).
+
+The original personal use is preserved: the planned "Check before my stream" button and the command line (usable from PowerShell, Command Prompt, Anaconda Prompt or Claude Code) cover §1–§2.
+
+## 7. Exploration result, 2026-11-27
+
+- **Where the material lives:** `%USERPROFILE%\Documents\PersonalProjects\streamready\docs\` (`MARKET-RESEARCH.md`, `PRODUCT-SPEC.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `OPEN-DECISIONS.md`). It is not copied here (`procedures/SESSION-WORKFLOW.md` §5). That folder is not yet a Git repository or published.
+- **Summary of the market check [EST]:** similar free tools already exist for individual pieces (a browser pre-stream check, a guided OBS test recording in private alpha, a hardware fit test inside one streaming app, an open-source desktop scanner). The remaining gap is combining them into one guided, measured, beginner-friendly test of the user's actual activity. Worth building for portfolio and personal use; worth trying as a free tool; unproven as a paid product.
+- **Next step, only on request:** Phase 1 of `streamready/docs/ROADMAP.md` (a command-line pre-stream check on this laptop).

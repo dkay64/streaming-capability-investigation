@@ -34,6 +34,7 @@ The objective then grew into a comprehensive investigation of the laptop's **max
 | 2026-11-27 | Public-repository preparation: the workspace was copied to `streaming-capability-investigation` with a git-ignored `private/` layer holding the unredacted originals. Every file was reviewed, a few personal details were withheld from the tracked layer, and licenses and Git configuration files were added. The push is left to the user | `tasks/public-repository-preparation.md` §5; `docs/PUBLIC-RELEASE-NOTES.md`; D-29–D-33 |
 | 2026-11-27 (afternoon) | **First publication:** the user initialized Git, ran the privacy checks and pushed one commit (68 files) to a public GitHub repository | `tasks/public-repository-preparation.md` §6; D-35 |
 | 2026-11-27 (after publication) | Second documentation review: publication status updated everywhere, Git and GitHub explained for beginners, stale notes corrected. No file deleted | `CURRENT-STATUS.md` §1 |
+| 2026-11-27 (evening) | Pre-stream checker explored: scope broadened into a beginner-friendly product, existing tools researched, and a documentation-only project folder `streamready` created outside this repository | `tasks/pre-stream-readiness-checker.md` §6–§7; D-36, D-37 |
 
 ## 3. Phase narrative (short)
 

@@ -115,7 +115,7 @@ The owner's intended order, recorded on 2026-11-27. Each item starts only when t
 
 1. Documentation accuracy and beginner-readiness review (done 2026-11-27; a second pass followed publication).
 2. Preparing this repository for publication, including the new name (done; first published 2026-11-27).
-3. A pre-stream readiness checker, in its own separate repository.
+3. A pre-stream readiness checker, in its own separate repository. Explored on 2026-11-27 and broadened into a planned beginner-friendly tool called `streamready`; planning documents only so far.
 4. An informal ~2-minute OBS test of the NVIDIA GPU setting, run whenever the owner is next ready to stream.
 5. A separate, related engineering project, in its own repository.
 6. Resuming and completing the full investigation.

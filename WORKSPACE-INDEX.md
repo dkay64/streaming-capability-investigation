@@ -135,7 +135,7 @@ Each kind of fact has one authoritative home. Other files summarize it and link 
 | Path | Purpose |
 |---|---|
 | `tasks/full-investigation.md` | Paused investigation: resume point and what changed since the pause |
-| `tasks/pre-stream-readiness-checker.md` | Task 2 scope (deferred; to be built in a separate repository) |
+| `tasks/pre-stream-readiness-checker.md` | Task 2 scope and history; explored 2026-11-27 and continued as the separate project `streamready` (documentation only) |
 | `tasks/public-repository-preparation.md` | Task 3 scope and completion record (complete; first published 2026-11-27) |
 | `procedures/SESSION-WORKFLOW.md` | Session start, handoff, documentation maintenance, new projects |
 | `procedures/SAFETY-AND-PRIVACY.md` | Authorization matrix, privacy and redaction rules, stop conditions |
