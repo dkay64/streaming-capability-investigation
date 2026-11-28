@@ -17,7 +17,7 @@ The workspace also serves as:
 
 The comprehensive investigation is **paused after Phase 2 Checkpoint 1**. B2-pre was skipped. Checkpoint 2, the formal Phase 3 checklist (`14-phase3-obs-setup-checklist.md`, not yet created) and all later phases are pending. One informal recording and one informal Twitch stream have been done; they are **not** benchmarks. Task 2 (the pre-stream checker) is deferred and not started. Task 3 (public release) is complete: the repository was published on 2026-11-27. An informal OBS GPU-preference test is planned, and a separate engineering project is not yet introduced. The user's intended order of work is in `CURRENT-STATUS.md` §8. Task numbers differ between documents, so match tasks by name.
 
-The working location is `%USERPROFILE%\Documents\PersonalProjects\streaming-capability-investigation` (since 2026-11-27). Earlier copies (`…\streaming-audit`) are superseded; never edit them (`CURRENT-STATUS.md` §7).
+The working location is `%USERPROFILE%\Documents\PersonalProjects\streaming-capability-investigation` (since 2026-11-27). Earlier copies (`…\streaming-audit…`, renamed `…_SUPERSEDED_2026-11-26` and `ARCHIVED_streaming-audit_2026-11-27`) are superseded; never edit them (`CURRENT-STATUS.md` §7).
 
 ## 3. Rules that always apply
 

@@ -268,7 +268,7 @@ What the files inside contain:
 9. **The workspace was renamed and moved.** It started as `streaming-audit` in the home folder, moved to `Documents\PersonalProjects\streaming-audit` on 2026-11-26, and became `Documents\PersonalProjects\streaming-capability-investigation` on 2026-11-27. Paths in older files describe the old locations (`CURRENT-STATUS.md` §7).
 10. **"Withheld" means private, not lost.** A few personal details are withheld from the public copy (`docs/PUBLIC-RELEASE-NOTES.md`). On the owner's computer the originals are kept in `private/`.
 11. **The folder and GitHub can differ for a while.** Edits made on the owner's computer appear on GitHub only after the owner commits and pushes them (§8).
-12. **Old copies named `streaming-audit` may exist outside this repository** on the owner's computer. They are superseded snapshots with outdated instructions. Never work in them; everything they contain is preserved here and in `private/originals/`.
+12. **Old copies named `streaming-audit` may exist outside this repository** on the owner's computer (for example `…_SUPERSEDED_2026-11-26` and `ARCHIVED_streaming-audit_2026-11-27`). They are superseded snapshots with outdated instructions. Never work in them; everything they contain is preserved here and in `private/originals/`.
 13. **Some files are about the project's own housekeeping, not about the laptop.** For example, `docs/CONTEXT-COVERAGE.md`, `docs/CONSOLIDATION-PROGRESS.md` and `docs/PUBLIC-RELEASE-NOTES.md` describe how the documentation was assembled and published. You can skip them if you only want the findings.
 
 ## 8. This folder and the public GitHub copy
