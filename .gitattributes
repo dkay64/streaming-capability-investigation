@@ -1,0 +1,9 @@
+# Normalize ordinary text files.
+* text=auto
+
+# Evidence and the initial diagnostics must stay byte-exact (their hashes are cited in the reports).
+evidence/** -text
+00-initial-diagnostics.txt -text
+
+# PowerShell scripts keep Windows line endings.
+*.ps1 text eol=crlf

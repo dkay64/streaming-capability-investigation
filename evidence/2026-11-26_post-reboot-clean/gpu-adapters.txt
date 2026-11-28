@@ -1,0 +1,3 @@
+﻿luid_0x00000000_0x00016a91 = Microsoft Basic Render Driver
+luid_0x00000000_0x000164df = Intel(R) UHD Graphics
+luid_0x00000000_0x00016b14 = NVIDIA GeForce RTX 4070 Laptop GPU

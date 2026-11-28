@@ -1,0 +1,2 @@
+﻿start=2026-11-26T16:40:12 samplerPID=89236 samples=60 interval=2s
+end=2026-11-26T16:42:14 windowSec=122.4 logicalProcs=24

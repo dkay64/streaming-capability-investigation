@@ -1,0 +1,4 @@
+﻿B0 run wrapper: started 18:50:49, finished 18:53:09
+User input idle time at start: 5 s; at end: 9 s -> keyboard/mouse input DID occur during the 140 s run (last input 9 s before the end); the user was at the computer, so B0 is an attended desktop state, not an unattended idle state.
+Parallel diagnostics during the window: none (sampler ran alone; Claude Code waiting on this command).
+Display-off timeout AC 600 s; sleep timeout AC 600 s (see config-check-pre-B0.txt).

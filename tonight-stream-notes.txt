@@ -1,0 +1,588 @@
+TONIGHT'S STREAM NOTES
+Informal first streaming session -- 2026-11-26 (evening)
+Workspace: streaming-audit (root)
+=======================================================================
+
+PURPOSE AND PROVENANCE
+-----------------------------------------------------------------------
+These notes record the informal OBS setup, local Fortnite recording
+test, first Twitch livestream and Twitch moderation setup that the user
+performed on the evening of 2026-11-26, while the comprehensive
+investigation was paused. Future sessions should read them alongside
+RESUME-FULL-INVESTIGATION.md.
+
+Source: the user's own report, plus settings and statistics the user
+saw in screenshots shared with ChatGPT and transcribed into the
+documentation prompt. Claude Code did not collect, inspect or verify
+any of this information. While writing these notes it ran no
+diagnostics, did not open OBS files or logs, and did not look at the
+recording.
+
+Labels used in this file:
+  [USER]            The user's own actions and subjective impressions.
+  [SCREENSHOT]      Settings or numbers seen in the user's screenshots
+                    and transcribed into the prompt.
+  [DERIVED]         Approximate figures calculated from [SCREENSHOT]
+                    numbers.
+  [RECOMMENDATION]  Settings or actions that were suggested but not
+                    confirmed as done.
+  [UNVERIFIED]      Unknown, or not verified well enough to rely on.
+
+Units: OBS shows its own unit labels (MB, GB, MiB, GiB). They are
+copied exactly as displayed. Derived bit rates are decimal
+megabits per second (Mbps); storage rates use GiB (1024-based).
+
+Redacted for publication (2026-11-27): the Twitch ingest region, the
+stream title and one description of the separate side project are
+withheld in this copy. The unredacted original is kept locally under
+private/originals/ (not published). "Tonight" means the evening of
+2026-11-26.
+
+
+1. INVESTIGATION STATUS (unchanged by tonight)
+-----------------------------------------------------------------------
+- The comprehensive investigation is still paused after Phase 2
+  Checkpoint 1. See 13-post-reboot-baseline.md section 17.
+- Post-reboot verification and B0 were completed and documented
+  before tonight's OBS setup. B0 was an attended desktop baseline, not
+  a strictly idle one.
+- The user chose to skip B2-pre. The full OBS-enabled State B
+  measurement is still in scope.
+- Still pending:
+    - Phase 2 Checkpoint 2.
+    - The formal Phase 3 OBS setup checklist
+      (14-phase3-obs-setup-checklist.md).
+- RESUME-FULL-INVESTIGATION.md is still the main resumption prompt.
+- Tonight's activities were informal practical tests to get streaming
+  quickly. They do NOT replace formal, controlled benchmarks.
+- All original requirements, Phases 0-10, the applicable B0-B25
+  benchmarks and all deliverables are still in scope.
+- Do not mark any investigation phase or benchmark complete based only
+  on tonight's activities.
+
+
+2. OBS INSTALLATION AND FIRST LAUNCH
+-----------------------------------------------------------------------
+- [SCREENSHOT] OBS Studio 33.0.3, 64-bit.
+- [USER] The user installed OBS, then launched and configured it
+  manually after the investigation was paused.
+- [USER] The Twitch account was connected directly through OBS.
+
+Auto-Configuration Wizard, first run:
+- [USER] Enabled "Prefer hardware encoding" and "Estimate bitrate with
+  bandwidth test".
+- [USER] This run also tested Enhanced Broadcasting.
+- [SCREENSHOT] Twitch ingest server chosen: the recommended nearby
+  server (region withheld for publication).
+- [SCREENSHOT] Recommendations:
+    - Multitrack Video: Yes.
+    - Streaming bitrate, encoder and scaled resolution: automatic.
+    - Base and output resolution: 1920 x 1080 at 60 FPS.
+
+Wizard, second run, and the settings that followed:
+- [USER] The wizard was run again with "Test Enhanced Broadcasting"
+  unchecked.
+- [SCREENSHOT] Afterwards, Enhanced Broadcasting was STILL enabled in
+  the Output settings.
+- [USER] The user then turned off "Enable Enhanced Broadcasting" in
+  Settings > Stream.
+- [UNVERIFIED] Why Enhanced Broadcasting stayed on after the second
+  wizard run.
+- [USER] Before the livestream:
+    - Twitch bandwidth test mode was unchecked.
+    - "Ignore streaming service setting recommendations" was
+      unchecked.
+- [SCREENSHOT] Additional Canvas: None.
+- [USER] No multistreaming was attempted.
+
+
+3. OBS VIDEO, STREAMING AND RECORDING SETTINGS
+-----------------------------------------------------------------------
+Video, as observed [SCREENSHOT]:
+- Base (canvas) resolution: 1920 x 1080.
+- Output (scaled) resolution: 1920 x 1080.
+- Frame rate: 60 FPS.
+
+Stream, as observed [SCREENSHOT]:
+- Service: Twitch.
+- Server: the recommended nearby ingest server (region withheld).
+- Enhanced Broadcasting: off (turned off manually by the user, see
+  section 2).
+
+Streaming output, as observed in Simple Output mode [SCREENSHOT]:
+- Video bitrate: 6000 Kbps.
+- Audio bitrate: 160 Kbps.
+- Video encoder: Hardware (NVENC, H.264).
+- Encoder preset: P5: Slow (Good Quality).
+- Audio encoder: AAC (Default).
+- Some of these fields were greyed out at first, while Enhanced
+  Broadcasting controlled them.
+
+Recording output, as observed [SCREENSHOT]:
+- Recording quality: High Quality, Medium File Size.
+- Recording format: Hybrid MP4 (.mp4).
+- Recording encoder: Hardware (NVENC, H.264).
+- Audio encoder: AAC (Default).
+- Audio track: 1.
+- Destination: the local Windows Videos folder on C:
+  (%USERPROFILE%\Videos).
+- The Google Drive virtual drive was NOT used as the destination.
+- Replay Buffer: off.
+
+Recommended but NOT confirmed as applied [RECOMMENDATION]:
+- Switch to Advanced Output mode.
+- NVIDIA NVENC H.264 with CBR rate control.
+- 6000 Kbps as the final streaming video bitrate.
+- 2-second keyframe interval.
+- P5 as the final preset.
+- High Quality tuning.
+- High H.264 profile.
+- Single-pass, or quarter-resolution multipass.
+- Look-ahead off.
+- 2 B-frames.
+- Other advanced encoder parameters.
+
+[UNVERIFIED] The final Advanced Output configuration, if one was
+applied, does not appear in the supplied screenshots. When the
+investigation resumes, verify the settings actually applied, using
+privacy-safe methods that never access credentials, stream keys or
+account tokens.
+
+
+4. AUDIO CONFIGURATION
+-----------------------------------------------------------------------
+Observed [SCREENSHOT]:
+- Sample rate: 48 kHz. Channels: Stereo.
+- Desktop Audio: Default. Desktop Audio 2: Disabled.
+- Mic/Auxiliary Audio: Microphone (Yeti Classic).
+  Mic/Auxiliary Audio 2, 3 and 4: Disabled.
+- Monitoring Device: Default.
+- Disable Windows audio ducking: on.
+- Low Latency Audio Buffering Mode: off.
+- Meter Decay Rate: Fast. Peak Meter Type: Sample Peak.
+- Push-to-talk and push-to-mute: not enabled.
+- A Noise Suppression filter is added and enabled on Mic/Aux, using
+  "RNNoise (good quality, more CPU usage)".
+
+Reported by the user [USER]:
+- No other microphone filters were confirmed.
+- No separate Logitech C310 microphone source was set up.
+- No webcam source was added (the user's choice).
+
+Related context:
+- Logitech G HUB was not running during the post-reboot investigation
+  (see 13-post-reboot-baseline.md).
+- [UNVERIFIED] Whether Blue VO!CE processing was active.
+- [UNVERIFIED] G HUB's status during tonight's recording and stream.
+- [RECOMMENDATION] Normal speaking peaks of about -12 to -6 dB.
+- [UNVERIFIED] Not measured or checked independently: actual
+  sustained mic levels, voice clarity, game-audio balance and audio/
+  video sync.
+
+
+5. FORTNITE GAME CAPTURE CONFIGURATION
+-----------------------------------------------------------------------
+[USER] A single Game Capture source was set up and captured Fortnite
+successfully.
+
+Observed Game Capture settings [SCREENSHOT]:
+- Mode: Capture specific window.
+- Window: FortniteClient-Win64-Shipping.exe.
+- Window Match Priority: Match title, otherwise find window of same
+  executable.
+- Capture Audio (BETA): off.
+- SLI/Crossfire Capture Mode: off.
+- Allow Transparency: off. Premultiplied Alpha: off.
+- Limit capture framerate: on (enabled manually).
+- Capture Cursor: on.
+- Use anti-cheat compatibility hook: on.
+- Capture third-party overlays: off.
+- Hook Rate: Normal (recommended).
+- RGB10A2 Color Space: sRGB.
+
+Layout:
+- [USER] Transform > Fit to Screen was applied.
+- [SCREENSHOT] The capture filled the OBS canvas.
+- [SCREENSHOT] There was one scene with one Game Capture source.
+- [USER] No facecam.
+- [USER] No confirmed custom overlays, extra scenes, third-party
+  streaming plugins or alert sources.
+- [USER] Game audio was meant to come through global Desktop Audio,
+  not through Game Capture audio, to avoid duplication.
+
+
+6. OBS STATS BEFORE THE LOCAL RECORDING TEST (setup period)
+-----------------------------------------------------------------------
+[SCREENSHOT] OBS Stats window, with streaming and recording both
+inactive:
+- CPU usage: 0.85%.
+- Available disk space: 66.6 GB (as displayed).
+- Memory usage: 340.6 MB.
+- FPS: 60.00.
+- Average time to render frame: 0.4 ms.
+- Frames missed due to rendering lag: 98 / 52,136 (shown as 0.2%).
+- Skipped frames due to encoding lag: 0 / 0.
+- Dropped frames (network): 0 / 0.
+
+These are setup-period readings, not controlled gameplay measurements.
+
+- [RECOMMENDATION] Resetting the Stats counters before the recording.
+- [UNVERIFIED] The lower cumulative frame counts later are consistent
+  with a reset, but when (or whether) it happened was not verified.
+
+
+7. TEST 1 -- INFORMAL LOCAL FORTNITE RECORDING
+-----------------------------------------------------------------------
+[USER] The user started a recording manually, played real Fortnite
+matches, then stopped it. This was BEFORE the persistent "Run as
+administrator" setting was enabled (section 8).
+
+OBS Stats after stopping [SCREENSHOT]:
+- CPU usage: 1.1%.
+- Available disk space: 61.8 GB (as displayed).
+- Memory usage: 311.5 MB.
+- FPS: 60.00.
+- Average time to render frame: 0.4 ms.
+- Frames missed due to rendering lag: 146 / 26,400 (shown as 0.6%).
+- Skipped frames due to encoding lag: 156 / 25,923 (shown as 0.6%).
+- Recording output: 1.4 GiB.
+- Streaming: inactive. Network performance was not tested.
+
+Saved file [SCREENSHOT] (OBS reported a successful save):
+  %USERPROFILE%\Videos\2026-11-26 21-07-00.mp4
+  Nothing was done to this file while writing these notes: it was not
+  opened, inspected, copied, moved or uploaded.
+
+Derived estimates [DERIVED]:
+- Duration: about 7 min 12 s (25,923 encoded frames / 60 FPS =
+  about 432 s).
+- Average data rate: about 28 Mbps (1.4 GiB x 8 / 432 s).
+- Storage use: about 11.7 GiB per hour, if that rate were sustained.
+- These are approximate: the displayed size is rounded, and frame
+  counters are not a direct measure of duration.
+
+The user's assessment after playback [USER]:
+  "It did seem a bit choppy here and there but overall for the avg
+  viewer it looked very watchable."
+
+- The recording was too large to upload to ChatGPT.
+- [UNVERIFIED] No AI inspected the full recording or measured its
+  visual or audio quality.
+
+
+8. CHANGES THE USER MADE AFTER THE LOCAL RECORDING
+-----------------------------------------------------------------------
+Run as administrator:
+- [USER] The user opened the Compatibility properties of
+  C:\Program Files\obs-studio\bin\64bit\obs64.exe and checked
+  "Run this program as an administrator".
+- [SCREENSHOT] The checkbox was shown as checked. No other
+  compatibility options appeared to be intentionally enabled.
+- [USER] OBS was reopened before the Twitch livestream.
+- [USER] Intent: possibly improve GPU scheduling and rendering
+  performance.
+
+Important caveats:
+- The compatibility setting is meant to persist across future
+  launches.
+- [UNVERIFIED] Whether OBS was actually running elevated during the
+  livestream.
+- [UNVERIFIED] Whether the change improved performance. No
+  improvement has been established.
+- When the investigation resumes, verify the setting and decide
+  whether permanent administrator privileges are necessary or
+  beneficial.
+
+Recommended preparation steps NOT confirmed as done
+[RECOMMENDATION / UNVERIFIED]. Do not assume any of these happened:
+- Set the Windows Graphics preference for OBS to High performance
+  (NVIDIA).
+- Exit OMEN Light Studio.
+- Pause OneDrive sync.
+- Pause Google Drive sync.
+
+
+9. TEST 2 -- INFORMAL TWITCH LIVESTREAM
+-----------------------------------------------------------------------
+[USER] The user started a Twitch livestream manually, played Fortnite,
+then stopped streaming.
+
+Stream setup [USER / SCREENSHOT]:
+- Title: a generic test title (withheld for publication). Category:
+  Fortnite. Language: English.
+- Twitch only.
+- Ingest server: the recommended nearby server (region withheld).
+- Enhanced Broadcasting off.
+- No facecam.
+- No simultaneous local recording.
+- OBS output: 1920 x 1080 at 60 FPS. Intended video bitrate:
+  6000 Kbps.
+- [UNVERIFIED] The active network interface. The laptop had been
+  using Wi-Fi earlier; this was not re-checked for the broadcast.
+
+OBS Stats after stopping [SCREENSHOT] (streaming and recording both
+inactive at the time of the screenshot):
+- CPU usage: 0.42%.
+- Available disk space: 60.3 GB (as displayed).
+- Memory usage: 345.9 MB.
+- FPS: 60.00.
+- Average time to render frame: 0.4 ms.
+- Frames missed due to rendering lag: 114 / 20,658 (shown as 0.6%).
+- Skipped frames due to encoding lag: 117 / 20,014 (shown as 0.6%).
+- Dropped frames (network): 0 / 20,000 (0.0%).
+- Total streamed data: 245.7 MiB.
+- Recording output: 0.0 MiB.
+
+Derived estimates [DERIVED]:
+- Duration: about 5 min 34 s (about 20,000-20,014 output frames /
+  60 FPS = about 333 s).
+- Average streamed data rate: about 6.2 Mbps (245.7 MiB x 8 / about
+  333 s). This includes audio and output overhead where applicable.
+
+Limitations:
+- The short stream finished with zero network dropped frames, as
+  reported by OBS. That is encouraging early evidence of working
+  connectivity, NOT proof of sustained network stability.
+- Rendering lag and encoding lag were each about 0.6%.
+- The recording and the stream were not controlled or identical
+  workloads.
+- The results do not show whether running OBS as administrator helped.
+- [SCREENSHOT] Fortnite's own FPS counter seemed to show about 30 FPS
+  in screenshots taken while the user was interacting with OBS.
+    - [UNVERIFIED] The cause: background/focus throttling, graphics
+      settings, a frame cap, or something else.
+    - Earlier reports may record Fortnite FPS-cap settings. Check
+      them when the investigation resumes.
+- OBS output FPS is not the same thing as Fortnite gameplay FPS.
+- [UNVERIFIED] Not recorded or checked:
+    - Which display Fortnite ran on.
+    - Viewer-side audio and video quality.
+- No PresentMon frame-time data or concurrent resource sampling exists
+  for either test.
+- The CPU, memory and render-time readings were taken after stopping.
+  They are single point-in-time values, not averages over the
+  sessions.
+
+
+10. PRELIMINARY COMPARISON
+-----------------------------------------------------------------------
+                          Local recording       Twitch livestream
+                          (Test 1)              (Test 2)
+  Rendering lag           146 / 26,400 (0.6%)   114 / 20,658 (0.6%)
+  Encoding lag            156 / 25,923 (0.6%)   117 / 20,014 (0.6%)
+  Network dropped frames  n/a                   0 / 20,000 (0.0%)
+  OBS output FPS          60                    60
+  Avg render time (shot)  0.4 ms                0.4 ms
+  Data output             1.4 GiB recorded      245.7 MiB streamed
+  Approx. duration [DER]  ~7 min 12 s           ~5 min 34 s
+  Approx. rate [DER]      ~28 Mbps              ~6.2 Mbps
+  OBS "Run as admin" set  No (before change)    Checkbox set; actual
+                                                elevation UNVERIFIED
+
+Preliminary conclusion:
+- The laptop completed an informal local Fortnite recording and a
+  short Twitch livestream, with OBS set to 1080p60 output.
+- The recording was subjectively watchable, with occasional
+  choppiness [USER].
+- The livestream reported zero network dropped frames, with small
+  amounts of rendering and encoding lag [SCREENSHOT].
+- The similar lag percentages do NOT show that administrator mode had
+  no effect. The tests were not controlled or identical.
+- These results show initial practical feasibility. They do not
+  establish maximum capability, optimal settings, sustained
+  reliability, or formal benchmark acceptance.
+- Do NOT add the rendering-lag and encoding-lag percentages together
+  and treat the sum as a measured end-to-end frame-loss rate.
+
+
+11. TWITCH MODERATION AND CHANNEL CONFIGURATION
+-----------------------------------------------------------------------
+During the first livestream [USER]:
+- An unfamiliar first-time chatter posted what looked like a
+  stream-promotion spam message.
+- The user:
+    - Deleted the message.
+    - Banned the account.
+    - Cleared chat.
+    - Turned on Shield Mode temporarily, from the OBS Twitch chat dock.
+- The user saw that Shield Mode switched on one-month followers-only
+  mode and 30-second slow mode.
+- The user later turned Shield Mode off.
+
+Afterwards [USER]:
+- Opened the moderation settings in the Twitch Creator Dashboard.
+- Reviewed Twitch analytics.
+- Confirmed VOD storage is enabled.
+
+Creator Dashboard settings, as observed [SCREENSHOT]:
+- Chatter Email Verification: All Chatters.
+- Chatter Phone Verification: Off.
+- Followers-only mode: Off.
+- Non-Mod Chat Delay: Off.
+- AutoMod and Message Filtering: appeared to be Level 2.
+- Follower Email Verification: Off.
+- Follower Phone Verification: Off.
+- Harmful Chatter Detection: Level 2, Possible and Likely Evaders or
+  Harassers.
+- Stop Banned Users from Viewing Your Stream: Off, when the screenshot
+  was taken.
+- Shield Mode: later turned off (confirmed by the user) [USER].
+
+Recommended but NOT confirmed as done [RECOMMENDATION]:
+- Block hyperlinks.
+- Turn on "Stop Banned Users from Viewing Your Stream".
+- Check that slow mode is off.
+- Keep Shield Mode for spam attacks or other times that need stricter
+  moderation.
+
+[UNVERIFIED]
+- The exact analytics results were not supplied. No viewer, follower,
+  engagement or other analytics figures are recorded here.
+- VOD storage is enabled, but whether this stream's VOD was kept, and
+  its playback quality, were not checked.
+
+Privacy: these notes deliberately leave out the channel name, the spam
+account's name, the spam link, other players' names and any account
+identifiers.
+
+
+12. REMAINING UNCERTAINTIES AND FUTURE INVESTIGATION ITEMS
+-----------------------------------------------------------------------
+Keep these as open questions. Do not assume answers.
+
+OBS configuration and permissions:
+- The streaming and recording encoder parameters actually applied.
+- Whether the Windows Graphics settings explicitly assign OBS to the
+  NVIDIA GPU.
+- Whether OBS was actually elevated during the livestream.
+- Whether permanent administrator privileges are necessary.
+- Why Enhanced Broadcasting stayed on after the wizard was re-run with
+  its test unchecked.
+
+Test conditions:
+- Whether OMEN Light Studio was exited before testing.
+- Whether OneDrive or Google Drive sync was paused.
+- Fortnite's actual graphics settings and gameplay FPS.
+- Which display Fortnite ran on.
+
+Performance:
+- Whether the rendering and encoding lag happened mainly during
+  transitions or during active gameplay.
+- During gameplay, actual: GPU use, VRAM use, NVENC use, CPU use,
+  memory pressure, temperatures, power draw and frame times.
+- Where the choppiness came from: gameplay FPS, rendering lag,
+  encoding lag, frame pacing, focus changes, or something else.
+
+Audio and viewer experience:
+- Microphone and game-audio quality and balance.
+- Stream quality as viewers saw it.
+- Stability over long streams.
+
+Twitch:
+- The exact analytics results.
+- Whether the VOD is available, and its playback quality.
+- The final hyperlink-blocking and slow-mode settings.
+
+Storage [DERIVED / UNVERIFIED]:
+- Free space shown by OBS fell from 66.6 to 61.8 GB during the
+  recording test (about 4.8), but the recording was only about
+  1.4 GiB. Free space was 60.3 GB after the stream.
+- For comparison, B0 measured about 68.78 GiB free on C: earlier the
+  same day.
+- [UNVERIFIED] Whether OBS's "GB" means 1000- or 1024-based units, and
+  what else wrote to disk (for example game or shader caches, sync
+  clients, the pagefile).
+- Relevant to the existing storage items in 13-post-reboot-baseline.md
+  section 17 (30 GiB reserve, unexplained consumption, additional-SSD
+  question).
+- At about 11.7 GiB/hour, recording time before reaching the 30 GiB
+  reserve is limited. Re-measure free space before planning long
+  recordings.
+
+Previously deferred investigation items, all still in scope:
+- Phase 2 Checkpoint 2.
+- The formal Phase 3 OBS setup checklist
+  (14-phase3-obs-setup-checklist.md).
+- The PresentMon / frame-time tool decision before formal Phase 4
+  testing.
+- The full OBS-enabled State B baseline.
+- Controlled gaming and recording benchmarks.
+- Sustained network tests.
+- Multistreaming.
+- Recording storage analysis.
+- Thermal and power analysis.
+- Background-application comparisons.
+- Every other applicable original benchmark (B0-B25) and deliverable,
+  plus the deferred items in 13-post-reboot-baseline.md section 17.
+
+Tonight's informal OBS setup does NOT automatically satisfy or
+replace the formal Phase 3 requirements. When the investigation
+resumes, reconcile the existing OBS configuration with the formal
+checklist instead of repeating manual setup that is already done.
+
+
+13. FUTURE WORKSPACE TASKS -- DEFERRED (record only, not started)
+-----------------------------------------------------------------------
+1. Resume and finish the comprehensive streaming capability
+   investigation, using RESUME-FULL-INVESTIGATION.md.
+
+2. Build a reusable, efficient pre-stream readiness checker to run
+   before each livestream, from PowerShell, Anaconda Prompt, Windows
+   Command Prompt and/or Claude Code.
+   - It should check the relevant system, resource, network, storage,
+     OBS and streaming readiness conditions.
+   - It should not repeat the comprehensive investigation.
+
+3. Consolidate the whole relevant ChatGPT streaming conversation,
+   start to finish, into durable workspace documentation.
+   - Exclude the separate engineering side project.
+   - Organize the workspace, documentation, indexes, instructions,
+     evidence and handoffs so that any future independent Claude Code
+     session can recover the full relevant context, whatever
+     streaming-related task it is doing.
+
+4. Prepare the workspace for eventual publication as a public GitHub
+   repository. Include:
+   - Accuracy and completeness checks.
+   - Documentation quality and reproducibility.
+   - Privacy and security sanitization, and handling of sensitive
+     evidence.
+   - Checks for credentials and identifiers.
+   - A Git history review.
+   Ordinary laptop specifications may be kept where appropriate.
+
+None of these tasks was started, implemented or expanded when these
+notes were written.
+
+=======================================================================
+End of 2026-11-26 section.
+
+
+USER CLARIFICATIONS (2026-11-26, late evening)
+-----------------------------------------------------------------------
+The user supplied these facts after the notes above were written. They
+answer some of the open items in sections 8, 11 and 12. The earlier text
+is left unchanged; where they differ, these clarifications take
+precedence.
+
+- [USER] Display: Fortnite ran on an external monitor during both
+  tests. It was one of the two Lenovo ThinkVision T24i-10 60 Hz
+  monitors, driven by the NVIDIA GPU through the dock.
+- [USER] OMEN Light Studio was exited before testing.
+- [USER] OneDrive and Google Drive sync were NOT changed (not paused)
+  during the tests.
+- [USER] Twitch "Block hyperlinks" was NOT on during the stream.
+  Afterwards the user set "Hold Hyperlinks for Review" to On.
+- [USER] Windows Graphics GPU preference for OBS (obs64.exe):
+  - It was NOT set during either test.
+  - The user set it to High performance (NVIDIA) afterwards, at about
+    22:10.
+  - It has not been tested since the change.
+- [UNVERIFIED] Open hypothesis: OBS may have run on the Intel iGPU
+  during the tests while Fortnite rendered on the NVIDIA GPU. That could
+  have contributed to the ~0.6% rendering and encoding lag. Nothing has
+  measured which GPU OBS actually used during either test. Test the new
+  preference under controlled conditions before drawing conclusions.
+
+=======================================================================
+End of late-evening clarifications.

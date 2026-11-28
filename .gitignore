@@ -1,0 +1,24 @@
+# ---------------------------------------------------------------------------
+# Local-only material. NEVER remove or weaken these rules.
+# private/ holds the unredacted originals, the redaction map and the push guide.
+# ---------------------------------------------------------------------------
+private/
+
+# Claude Code machine-specific settings (settings.local.json contains local paths with the user name)
+.claude/
+
+# Recordings, captures and archives (large and possibly personal)
+*.mp4
+*.mkv
+*.mov
+*.flv
+*.zip
+*.7z
+
+# OS and editor files
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+*.tmp
+*~

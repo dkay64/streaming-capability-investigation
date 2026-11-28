@@ -1,0 +1,871 @@
+STREAMING AUDIT - 00 INITIAL DIAGNOSTICS
+=========================================
+Compiled: 2026-11-26 from command outputs already captured in this session.
+No new diagnostics were run to produce this file.
+Redactions: Windows user-profile folder names in paths are replaced with <user>.
+No credentials, serial numbers, MAC addresses, IP addresses or hostnames were
+captured by these commands. The session/scratchpad folder IDs have been removed.
+Publication note (2026-11-27): in this public copy, VPN, remote-access,
+web-server and database software are named by category only (process
+names replaced with placeholders such as <vpn-service>). The unmodified
+original, whose SHA-256 prefix is 2A40A3C6CB44CB80, is kept locally in
+private/originals/.
+
+-------------------------------------------------------------------------------
+0. TIMESTAMPS OF MEASUREMENTS
+-------------------------------------------------------------------------------
+- Round 1 (first request): the only recorded timestamp comes from nvidia-smi:
+  "Thu Nov 26 15:01:12 2026" (local time). The other three Round 1 commands
+  ran in parallel with it, within seconds. Their exact times were not recorded.
+- Round 2 (second request): run later in the same session, on 2026-11-26.
+  EXACT TIME NOT RECORDED (UNAVAILABLE). None of the Round 2 commands
+  printed a timestamp.
+- System state during measurement: no confirmed "idle" state. Chrome
+  (136 processes), VS Code, R, a local database server and similar apps were open.
+  RobloxPlayerBeta was running (state unknown). Earlier wording that called
+  these "idle" readings is imprecise: it means no streaming or encoding was
+  active and no game load was confirmed.
+
+-------------------------------------------------------------------------------
+1. COMMANDS EXECUTED (verbatim, paths redacted)
+-------------------------------------------------------------------------------
+All commands ran in Windows PowerShell 5.1 as the current user. Elevation
+was not requested, and the session appears to be NOT elevated (see section 9).
+
+ROUND 1
+
+[R1-A] CPU / RAM / video controllers
+  Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores,
+    NumberOfLogicalProcessors, MaxClockSpeed, LoadPercentage | Format-List;
+  $os = Get-CimInstance Win32_OperatingSystem;
+  "TotalRAM_GB: {0:N1}  FreeRAM_GB: {1:N1}" -f ($os.TotalVisibleMemorySize/1MB),
+    ($os.FreePhysicalMemory/1MB);
+  Get-CimInstance Win32_PhysicalMemory | Select-Object Manufacturer, Capacity,
+    Speed, ConfiguredClockSpeed | Format-Table -AutoSize;
+  Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion,
+    AdapterRAM, CurrentHorizontalResolution, CurrentVerticalResolution,
+    CurrentRefreshRate | Format-List
+
+[R1-B] NVIDIA GPU / encoder
+  nvidia-smi --query-gpu=name,driver_version,memory.total,memory.used,
+    utilization.gpu,utilization.encoder,encoder.stats.sessionCount,
+    temperature.gpu,power.draw,pcie.link.gen.current,pcie.link.width.current
+    --format=csv;
+  nvidia-smi -q -d ENCODER_STATS,UTILIZATION
+
+[R1-C] Network adapters
+  Get-CimInstance Win32_NetworkAdapter -Filter "NetEnabled=True" |
+    Select-Object Name, NetConnectionID, Speed, AdapterType | Format-Table -AutoSize;
+  Get-NetAdapter | Where-Object Status -eq 'Up' | Select-Object Name,
+    InterfaceDescription, LinkSpeed, MediaType | Format-Table -AutoSize
+
+[R1-D] Processes
+  "=== Top 20 by Memory ===";
+  Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 20
+    Name, Id, @{n='MemMB';e={[math]::Round($_.WorkingSet64/1MB)}},
+    @{n='CPUsec';e={[math]::Round($_.CPU,1)}} | Format-Table -AutoSize;
+  "=== Top 20 by CPU (live %, 2s sample) ===";
+  $c=(Get-CimInstance Win32_ComputerSystem).NumberOfLogicalProcessors;
+  Get-Counter '\Process(*)\% Processor Time' -SampleInterval 2 -MaxSamples 1 |
+    Select-Object -ExpandProperty CounterSamples |
+    Where-Object { $_.InstanceName -notin '_total','idle' } |
+    Sort-Object CookedValue -Descending | Select-Object -First 20 InstanceName,
+    @{n='CPU%';e={[math]::Round($_.CookedValue/$c,1)}} | Format-Table -AutoSize;
+  "Total CPU%: " + [math]::Round((Get-Counter
+    '\Processor(_Total)\% Processor Time').CounterSamples.CookedValue,1)
+
+ROUND 2
+
+[R2-A] dxdiag (report written to the session scratchpad, then filtered)
+  $out = "C:\Users\<user>\AppData\Local\Temp\claude\<session>\scratchpad\dxdiag.txt";
+  Start-Process dxdiag -ArgumentList "/t `"$out`"" -Wait;
+  Select-String -Path $out -Pattern 'Operating System:|DirectX Version:|Card name:|
+    Driver Version:|Driver Date|Dedicated Memory:|Feature Levels:|Hardware Scheduling|
+    BIOS:|System Model:|Processor:|Memory:|Current Mode:|Native Mode:' |
+    ForEach-Object { $_.Line.Trim() } | Select-Object -Unique
+  NOTE: Only the filtered and DE-DUPLICATED lines were returned. The full
+  dxdiag report was not reviewed and is not reproduced here (see section 9).
+
+[R2-B] Storage / drivers / BIOS / OS / free RAM
+  Get-PhysicalDisk | Select-Object FriendlyName, MediaType, BusType,
+    @{n='SizeGB';e={[math]::Round($_.Size/1GB)}}, HealthStatus | Format-Table -AutoSize;
+  Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" | Select-Object DeviceID,
+    VolumeName, @{n='SizeGB';e={[math]::Round($_.Size/1GB)}},
+    @{n='FreeGB';e={[math]::Round($_.FreeSpace/1GB)}} | Format-Table -AutoSize;
+  Get-CimInstance Win32_PnPSignedDriver | Where-Object { $_.DeviceClass -in
+    'DISPLAY','NET','MEDIA' -and $_.DeviceName } | Select-Object DeviceName,
+    DriverVersion, DriverDate | Sort-Object DeviceName -Unique | Format-Table -AutoSize;
+  Get-CimInstance Win32_BIOS | Select-Object Manufacturer, SMBIOSBIOSVersion,
+    ReleaseDate | Format-List;
+  (Get-CimInstance Win32_ComputerSystem).Model;
+  $o=Get-CimInstance Win32_OperatingSystem; "{0} build {1}" -f $o.Caption, $o.BuildNumber;
+  "Free RAM GB: {0:N1}" -f ($o.FreePhysicalMemory/1MB)
+
+[R2-C] All processes, grouped by name, with RAM and live CPU (3 s sample)
+  $c=(Get-CimInstance Win32_ComputerSystem).NumberOfLogicalProcessors;
+  $s=Get-Counter '\Process(*)\% Processor Time' -SampleInterval 3 -MaxSamples 1 |
+    Select-Object -ExpandProperty CounterSamples |
+    Where-Object { $_.InstanceName -notin '_total','idle' };
+  $cpu=@{}; foreach($x in $s){ $n=($x.InstanceName -replace '#\d+$','');
+    $cpu[$n]=($cpu[$n]+$x.CookedValue/$c) };
+  Get-Process | Group-Object Name | ForEach-Object { [pscustomobject]@{
+    Name=$_.Name; Count=$_.Count;
+    MemMB=[math]::Round(($_.Group | Measure-Object WorkingSet64 -Sum).Sum/1MB);
+    CPUpct=[math]::Round([double]$cpu[$_.Name.ToLower()],1) } } |
+    Sort-Object MemMB -Descending | Format-Table -AutoSize | Out-String -Width 200;
+  "Total CPU%: " + [math]::Round((Get-Counter
+    '\Processor(_Total)\% Processor Time').CounterSamples.CookedValue,1)
+
+No tasklist command was run. Get-Process was used instead.
+
+-------------------------------------------------------------------------------
+2. KEY SPECIFICATIONS AND MEASURED VALUES
+-------------------------------------------------------------------------------
+System model ........ OMEN by HP Laptop 17-cm2xxx                       [R2-A, R2-B]
+BIOS ................ AMI F.08 (UEFI), release date 8/9/2023            [R2-A, R2-B]
+OS .................. Windows 11 Home 64-bit, build 26300
+                      (dxdiag string: 10.0, Build 26300, 26100.ge_release.240331-1435)
+DirectX ............. DirectX 12                                         [R2-A]
+
+CPU model ........... 13th Gen Intel(R) Core(TM) i7-13700HX              [R1-A]
+Cores / threads ..... 16 / 24                                            [R1-A]
+MaxClockSpeed ....... 2100 MHz (WMI reports base clock, not boost)       [R1-A]
+LoadPercentage ...... 30% (instantaneous WMI value)                      [R1-A]
+Total CPU % ......... 14.8% (R1-D), 15.1% (R2-C), single short samples
+
+RAM total ........... 32768 MB installed (dxdiag); 31.6 GB visible to OS
+                      (TotalVisibleMemorySize); 32406 MB "Available OS Memory" (dxdiag)
+RAM modules ......... 2 x 16 GB SK Hynix, 4800 MT/s (configured 4800)    [R1-A]
+RAM available ....... 4.5 GB (R1-A), 4.7 GB (R2-B), from
+                      Win32_OperatingSystem.FreePhysicalMemory
+RAM in use .......... ~27.1 GB (R1) / ~26.9 GB (R2), DERIVED as
+                      visible total minus FreePhysicalMemory. Not measured directly.
+
+Dedicated GPU ....... NVIDIA GeForce RTX 4070 Laptop GPU                 [R1-A, R1-B, R2-A]
+VRAM ................ 8188 MiB total, 1947 MiB used (nvidia-smi)         [R1-B]
+                      dxdiag "Dedicated Memory: 7948 MB"                 [R2-A]
+                      (WMI AdapterRAM 4293918720 is wrong: that field caps at 4 GB)
+GPU driver .......... 610.91 (nvidia-smi); Windows driver version
+                      32.0.16.1091, dated 7/28/2026; CUDA UMD 13.3       [R1-B, R2-A, R2-B]
+GPU utilization ..... 12% current; 14 s sample: min 8 / avg 12 / max 21%  [R1-B]
+Encoder utilization . 0% (14 s sample, min/avg/max all 0%)               [R1-B]
+Encoder sessions .... 0 active, avg FPS 0, avg latency 0                 [R1-B]
+GPU temp / power .... 50 C / 5.84 W                                      [R1-B]
+PCIe link (current) . Gen 1 x8 (likely power-saving state; not checked under load)
+HW-accelerated GPU scheduling (NVIDIA): DriverSupportState Stable, Enabled True
+Feature levels ...... 12_2 ... 1_0_CORE                                   [R2-A]
+NVIDIA-driven display: 1920x1080 at 59 Hz (dxdiag native 59.934 Hz)      [R1-A, R2-A]
+
+Integrated GPU ...... Intel(R) UHD Graphics                              [R1-A, R2-A]
+  Driver ............ 31.0.101.5445, dated 4/19/2024
+  Memory ............ 128 MB dedicated, 16203 MB shared (dxdiag)
+  Display ........... 1920x1080 at 144 Hz (dxdiag Current/Native Mode 144.003 Hz)
+  HW scheduling ..... DriverSupportState AlwaysOff, Enabled False
+
+Storage ............. KIOXIA KXG80ZNV1T02 NVMe SSD, 954 GB, Healthy       [R2-B]
+  C: (Windows) ...... 952 GB, 65 GB free
+  G: (Google Drive) . 952 GB reported, 62 GB free (virtual drive)
+
+-------------------------------------------------------------------------------
+3. NETWORK ADAPTER INFORMATION (verbatim from R1-C and R2-B)
+-------------------------------------------------------------------------------
+R1-C Win32_NetworkAdapter (NetEnabled=True):
+Name                           NetConnectionID      Speed AdapterType
+----                           ---------------      ----- -----------
+Intel(R) Wi-Fi 6E AX211 160MHz Wi-Fi           1033000000 Ethernet 802.3
+
+R1-C Get-NetAdapter (Status Up):
+Name  InterfaceDescription           LinkSpeed MediaType
+----  --------------------           --------- ---------
+Wi-Fi Intel(R) Wi-Fi 6E AX211 160MHz 865 Mbps  Native 802.11
+
+Only Wi-Fi was up. The two link-speed readings differ (1033 vs 865 Mbps).
+Wi-Fi link rate changes from moment to moment, and the two commands use
+different APIs.
+
+Network drivers (R2-B, Win32_PnPSignedDriver, class NET):
+- Intel(R) Wi-Fi 6E AX211 160MHz .......... 23.40.0.4, 3/9/2024
+- Realtek Gaming GbE Family Controller .... 1168.9.614.2022, 6/14/2022 (not up during R1-C)
+- Lenovo USB Ethernet ..................... 1153.21.1009.2025, 10/8/2025 (not up during R1-C)
+- VPN virtual adapter driver .............. 0.8.0.0, 9/27/2021
+- Bluetooth Device (PAN), Microsoft Kernel Debug Network Adapter,
+  Microsoft Wi-Fi Direct Virtual Adapter (Windows inbox drivers)
+
+INTERNET UPLOAD THROUGHPUT: NOT MEASURED.
+
+-------------------------------------------------------------------------------
+4. RAW OUTPUT - ROUND 1
+-------------------------------------------------------------------------------
+[R1-A]
+Name                      : 13th Gen Intel(R) Core(TM) i7-13700HX
+NumberOfCores             : 16
+NumberOfLogicalProcessors : 24
+MaxClockSpeed             : 2100
+LoadPercentage            : 30
+
+TotalRAM_GB: 31.6  FreeRAM_GB: 4.5
+
+Manufacturer    Capacity Speed ConfiguredClockSpeed
+------------    -------- ----- --------------------
+SK Hynix     17179869184  4800                 4800
+SK Hynix     17179869184  4800                 4800
+
+Name                        : Intel(R) UHD Graphics
+DriverVersion               : 31.0.101.5445
+AdapterRAM                  : 134217728
+CurrentHorizontalResolution : 1920
+CurrentVerticalResolution   : 1080
+CurrentRefreshRate          : 59
+
+Name                        : NVIDIA GeForce RTX 4070 Laptop GPU
+DriverVersion               : 32.0.16.1091
+AdapterRAM                  : 4293918720
+CurrentHorizontalResolution : 1920
+CurrentVerticalResolution   : 1080
+CurrentRefreshRate          : 59
+
+[R1-B]
+name, driver_version, memory.total [MiB], memory.used [MiB], utilization.gpu [%], utilization.encoder [%], encoder.stats.sessionCount, temperature.gpu, power.draw [W], pcie.link.gen.current, pcie.link.width.current
+NVIDIA GeForce RTX 4070 Laptop GPU, 610.91, 8188 MiB, 1947 MiB, 12 %, 0 %, 0, 50, 5.84 W, 1, 8
+
+==============NVSMI LOG==============
+Timestamp                                              : Thu Nov 26 15:01:12 2026
+Driver Version                                         : 610.91 [Deprecated; will be removed in CUDA 14.0. Use KMD Version instead]
+CUDA Version                                           : 13.3 [Deprecated; will be removed in CUDA 14.0. Use CUDA UMD Version instead]
+KMD Version                                            : 610.91
+CUDA UMD Version                                       : 13.3
+Attached GPUs                                          : 1
+GPU 00000000:01:00.0
+    Utilization
+        GPU                                            : 14 %
+        Memory                                         : 12 %
+        Encoder                                        : 0 %
+        Decoder                                        : 0 %
+        JPEG                                           : 0 %
+        OFA                                            : 0 %
+    GPU Utilization Samples
+        Duration                                       : 14.00 sec
+        Number of Samples                              : 71
+        Max                                            : 21 %
+        Min                                            : 8 %
+        Avg                                            : 12 %
+    Memory Utilization Samples
+        Duration                                       : 14.00 sec
+        Number of Samples                              : 71
+        Max                                            : 14 %
+        Min                                            : 9 %
+        Avg                                            : 10 %
+    ENC Utilization Samples
+        Duration                                       : 14.00 sec
+        Number of Samples                              : 71
+        Max                                            : 0 %
+        Min                                            : 0 %
+        Avg                                            : 0 %
+    DEC Utilization Samples
+        Duration                                       : 14.00 sec
+        Number of Samples                              : 71
+        Max                                            : 0 %
+        Min                                            : 0 %
+        Avg                                            : 0 %
+    JPG Utilization Samples
+        Duration                                       : 14.00 sec
+        Number of Samples                              : 71
+        Max                                            : 0 %
+        Min                                            : 0 %
+        Avg                                            : 0 %
+    OFA Utilization Samples
+        Duration                                       : 14.00 sec
+        Number of Samples                              : 71
+        Max                                            : 0 %
+        Min                                            : 0 %
+        Avg                                            : 0 %
+    Encoder Stats
+        Active Sessions                                : 0
+        Average FPS                                    : 0
+        Average Latency                                : 0
+
+[R1-C] - see section 3 (reproduced verbatim there).
+
+[R1-D]
+=== Top 20 by Memory ===
+(MemMB = working set of each individual process; CPUsec = cumulative CPU
+seconds since that process started, NOT current utilization)
+
+Name                  Id MemMB CPUsec
+----                  -- ----- ------
+chrome             37832   902  628.6
+chrome             28440   820 2325.6
+chrome             75564   657    258
+chrome             83784   637   51.4
+chrome             20008   602  940.3
+Memory Compression  4732   537      0
+MsMpEng             7864   515      0
+chrome             82176   456     42
+chrome             31284   440  129.6
+chrome             44224   433   20.5
+Code               87292   428   12.2
+explorer            9336   427  507.8
+dwm                 2612   403      0
+Code               86056   358     14
+Code               14396   343   16.2
+Code               19352   333   12.8
+chrome             29920   329     96
+chrome             59216   326   61.9
+chrome             19576   311   55.1
+chrome             20056   298  410.4
+
+=== Top 20 by CPU (live %, 2s sample) ===
+(Percent of total CPU across all 24 logical processors, single 2 s sample,
+one row per process instance)
+
+InstanceName                      CPU%
+------------                      ----
+searchindexer                      2.4
+code                               2.1
+searchprotocolhost                 1.8
+lightstudio-background             1.8
+system                             1.4
+chrome                               1
+chrome                             0.9
+chrome                             0.9
+svchost                            0.7
+epicgameslauncher                  0.4
+robloxplayerbeta                   0.4
+chrome                             0.2
+claude                             0.2
+omencommandcenterbackground        0.2
+uihost                             0.2
+eosoverlayrenderer-win64-shipping  0.2
+svchost                            0.2
+dwm                                0.1
+chrome                             0.1
+chrome                             0.1
+
+Total CPU%: 14.8
+
+-------------------------------------------------------------------------------
+5. RAW OUTPUT - ROUND 2
+-------------------------------------------------------------------------------
+[R2-A] dxdiag - FILTERED, DE-DUPLICATED lines only (as returned):
+Operating System: Windows 11 Home 64-bit (10.0, Build 26300) (26100.ge_release.240331-1435)
+System Model: OMEN by HP Laptop 17-cm2xxx
+BIOS: F.08 (type: UEFI)
+Processor: 13th Gen Intel(R) Core(TM) i7-13700HX (24 CPUs), ~2.1GHz
+Memory: 32768MB RAM
+Available OS Memory: 32406MB RAM
+DirectX Version: DirectX 12
+Card name: Intel(R) UHD Graphics
+Display Memory: 16331 MB
+Dedicated Memory: 128 MB
+Shared Memory: 16203 MB
+Current Mode: 1920 x 1080 (32 bit) (144Hz)
+Native Mode: 1920 x 1080(p) (144.003Hz)
+Driver Version: 31.0.101.5445
+Feature Levels: 12_1,12_0,11_1,11_0,10_1,10_0,9_3,9_2,9_1,1_0_CORE
+Hardware Scheduling: DriverSupportState:AlwaysOff Enabled:False
+Driver Date/Size: 4/19/2024 4:00:00 PM, 4270624 bytes
+Driver Version: 31.0.101.5590
+Driver Date: 06/10/2024
+Driver Version: Unknown
+Driver Date: Unknown
+Card name: NVIDIA GeForce RTX 4070 Laptop GPU
+Display Memory: 24151 MB
+Dedicated Memory: 7948 MB
+Current Mode: 1920 x 1080 (32 bit) (59Hz)
+Native Mode: 1920 x 1080(p) (59.934Hz)
+Driver Version: 32.0.16.1091
+Feature Levels: 12_2,12_1,12_0,11_1,11_0,10_1,10_0,9_3,9_2,9_1,1_0_CORE
+Hardware Scheduling: DriverSupportState:Stable Enabled:True
+Driver Date/Size: 7/28/2026 4:00:00 PM, 842960 bytes
+Driver Version: 1.4.5.7 (English)
+HW Memory: 0
+Driver Version: 6.0.9689.1 (English)
+Driver Version: 2024.7.60.8851 (English)
+Driver Version: 10.29.0.8102 (English)
+Video Processor:
+
+[R2-B]
+FriendlyName        MediaType BusType SizeGB HealthStatus
+------------        --------- ------- ------ ------------
+KXG80ZNV1T02 KIOXIA SSD       NVMe       954 Healthy
+
+DeviceID VolumeName   SizeGB FreeGB
+-------- ----------   ------ ------
+C:       Windows         952     65
+G:       Google Drive    952     62
+
+DeviceName                                            DriverVersion     DriverDate
+----------                                            -------------     ----------
+Bluetooth Device (Personal Area Network)              10.0.26100.9974   6/20/2006 5:00:00 PM
+VPN virtual adapter driver                            0.8.0.0           9/27/2021 5:00:00 PM
+Intel(R) UHD Graphics                                 31.0.101.5445     4/19/2024 5:00:00 PM
+Intel(R) Wi-Fi 6E AX211 160MHz                        23.40.0.4         3/9/2024 4:00:00 PM
+Intel® Smart Sound Technology for Bluetooth® Audio    10.29.0.8102      9/28/2022 5:00:00 PM
+Intel® Smart Sound Technology for Digital Microphones 10.29.0.8102      9/28/2022 5:00:00 PM
+Intel® Smart Sound Technology for USB Audio           10.29.0.8102      9/28/2022 5:00:00 PM
+Lenovo USB Ethernet                                   1153.21.1009.2025 10/8/2025 5:00:00 PM
+Microsoft Kernel Debug Network Adapter                10.0.26100.8521   6/20/2006 5:00:00 PM
+Microsoft Streaming Service Proxy                     10.0.26100.1      6/20/2006 5:00:00 PM
+Microsoft Wi-Fi Direct Virtual Adapter                10.0.26100.9818   6/20/2006 5:00:00 PM
+NVIDIA GeForce RTX 4070 Laptop GPU                    32.0.16.1091      7/28/2026 5:00:00 PM
+NVIDIA High Definition Audio                          1.4.5.7           7/28/2026 5:00:00 PM
+NVIDIA Virtual Audio Device (Wave Extensible) (WDM)   4.65.0.3          2/27/2024 4:00:00 PM
+Realtek Gaming GbE Family Controller                  1168.9.614.2022   6/14/2022 5:00:00 PM
+Realtek High Definition Audio                         6.0.9689.1        5/27/2024 5:00:00 PM
+ThinkPad USB-C Dock Gen2 USB Audio                    1.31.38.54        8/20/2020 5:00:00 PM
+Yeti Classic                                          2024.7.60.8851    8/14/2024 5:00:00 PM
+
+Manufacturer      : AMI
+SMBIOSBIOSVersion : F.08
+ReleaseDate       : 8/9/2023 5:00:00 PM
+
+OMEN by HP Laptop 17-cm2xxx
+Microsoft Windows 11 Home build 26300
+Free RAM GB: 4.7
+
+[R2-C] ALL processes grouped by name (complete output as returned)
+(Count = number of processes with that name; MemMB = SUM of working sets,
+which double-counts shared pages; CPUpct = % of total CPU from a single
+3 s sample, mapped by name - see caveats in section 9)
+
+Name                              Count MemMB CPUpct
+----                              ----- ----- ------
+chrome                              136 18675    1.6
+Code                                 20  3784      0
+svchost                              97  1829      2
+msedgewebview2                       25  1148      0
+Rterm                                 8   957      0
+claude                                2   535    0.3
+Memory Compression                    1   533      0
+MsMpEng                               1   518    0.7
+dwm                                   1   456    0.3
+explorer                              1   451    1.8
+LightStudio-background                1   393      2
+msedge                                7   387      0
+slack                                 5   355      0
+Chime                                 5   352      0
+EOSOverlayRenderer-Win64-Shipping     5   286      0
+OmenCommandCenterBackground           1   238      0
+BlueStacksServices                    4   234      0
+RuntimeBroker                         9   230      0
+WhatsApp.Root                         1   217      0
+nvcontainer                           4   213    0.1
+copilotapp                            9   172      0
+RobloxPlayerBeta                      1   162    0.4
+MicrosoftSecurityApp                  1   157      0
+codex                                 2   153      0
+conhost                              20   153      0
+PhoneExperienceHost                   1   146      0
+SearchHost                            1   144      0
+StartMenuExperienceHost               1   136      0
+EpicGamesLauncher                     1   124      0
+OneDrive                              1   122    0.1
+TouchpointAnalyticsClientService      1   120      0
+SysInfoCap                            1   117      0
+copilotapphost                        1   116      0
+Secure System                         1   112      0
+LockApp                               1   112      0
+<database-server>                     8   103      0
+cmd                                  11   102      0
+EpicWebHelper                         3   101      0
+WindowsTerminal                       1   101      0
+powershell                            1   100      0
+GoogleDriveFS                         2    98    0.5
+SearchIndexer                         1    96    1.3
+dllhost                               7    96      0
+WmiPrvSE                              2    93    0.7
+NVDisplay.Container                   2    90    0.2
+CrossDeviceService                    1    89      0
+RiotClientServices                    1    89      0
+AdobeCollabSync                       2    88      0
+TextInputHost                         1    85      0
+ms-teams                              2    80      0
+hp-one-agent-service                  1    79      0
+MfeAVSvc                              1    77    0.2
+EpicOnlineServicesUserHelper          2    76      0
+ShellExperienceHost                   1    75      0
+SearchFilterHost                      5    68    0.1
+BridgeCommunication                   3    68      0
+TouchpointGpuInfo                     1    65      0
+WUDFHost                              6    64      0
+R                                     8    64      0
+MMSSHOST                              1    62    0.1
+CrossDeviceResume                     1    58      0
+HPSystemEventUtilityBackground        1    53      0
+DesktopExtension                      1    52      0
+ShellHost                             1    52      0
+RtkAudUService64                      3    52      0
+OneDrive.Sync.Service                 1    51      0
+taskhostw                             2    51      0
+sihost                                1    51      0
+ReconsentNotification                 1    49      0
+<vpn-notifier>                        1    48      0
+HPMediaNetwork                        1    48      0
+gamingservices                        1    47      0
+XboxPcAppFT                           1    47      0
+OfficeClickToRun                      1    45      0
+XtuService                            1    45      0
+SpotifyLauncher                       1    43      0
+node                                  1    42      0
+AppActions                            1    42      0
+MicrosoftStartFeedProvider            1    41      0
+spoolsv                               1    40      0
+Registry                              1    38      0
+ctfmon                                1    37      0
+servicehost                           1    37      0
+AppHelperCap                          1    37      0
+Creative Cloud                        1    36      0
+OneApp.IGCC.WinService                1    36      0
+lsass                                 1    36    0.3
+<web-service-container>               4    34      0
+OpenConsole                           2    34      0
+HPSystemEventUtilityHost              1    33      0
+MidiSrv                               1    32      0
+GameInputRedistService                2    32      0
+dasHost                               2    31    0.1
+WidgetBoard                           1    31      0
+nierserver                            1    30      0
+NetworkCap                            1    30      0
+Adobe Desktop Service                 1    29      0
+WidgetService                         1    29      0
+FileCoAuth                            1    29      0
+XboxService                           2    29      0
+DiagsCap                              1    28      0
+IntelAudioService                     1    28      0
+SearchProtocolHost                    1    28    1.8
+wslservice                            1    27      0
+acrotray                              1    27      0
+HPCommRecovery                        1    27    0.1
+MpDefenderCoreService                 1    26      0
+uihost                                1    26      0
+OverlayHelper                         1    25    0.1
+HPPrintScanDoctorService              1    25      0
+<remote-access-network>               1    25      0
+unsecapp                              2    24      0
+SecurityHealthService                 1    24      0
+WSHelper                              1    23      0
+<vpn-service>                         1    22      0
+ThunderboltService                    1    21      0
+PEFService                            1    21      0
+Creative Cloud UI Helper              4    21      0
+mfemms                                1    21      0
+McCSPServiceHost                      1    21      0
+services                              1    20      0
+ProtectedModuleHost                   1    19      0
+nimxs                                 1    17      0
+<web-server>                          2    17      0
+AggregatorHost                        1    16      0
+winlogon                              1    16      0
+tagsrv                                1    16    0.1
+csrss                                 2    15      0
+WMIRegistrationService                1    15      0
+crashpad_handler                      2    15      0
+WpcMon                                1    15      0
+DtsApo4Service                        1    15      0
+mfevtps                               1    15      0
+WsToastNotification                   1    15      0
+nvsphelper64                          1    15      0
+logi_lamparray_service.AMD64          1    15      0
+NisSrv                                1    14      0
+RobloxCrashHandler                    1    14      0
+CoreSync                              1    14      0
+<web-server-2>                        1    13      0
+<remote-access-host>                  1    13      0
+ETDCtrl                               1    13      0
+gamingservicesnet                     1    12      0
+AdobeUpdateService                    1    12      0
+SecurityHealthSystray                 1    12      0
+ipf_helper                            1    12    0.1
+<database-agent>                      1    12      0
+pet                                   1    12      0
+nidmsrv                               1    11      0
+lkads                                 1    11      0
+Creative Cloud Helper                 1    11      0
+lktsrv                                1    11      0
+niLxiDiscovery                        1    10      0
+fontdrvhost                           2    10      0
+UserOOBEBroker                        1    10      0
+OmenCap                               1    10      0
+vgtray                                1    10      0
+niDiscSvc                             1     9      0
+mcshield                              1     9      0
+nimdnsResponder                       1     9      0
+<database-writer>                     1     9      0
+wininit                               1     9      0
+ipf_uf                                1     8      0
+jhi_service                           1     8      0
+niauth_daemon                         1     8      0
+SystemOptimizer                       1     8      0
+wlanext                               1     8      0
+RiotClientCrashHandler                1     7      0
+nisvcloc                              1     7      0
+nssm                                  1     7      0
+<database-control>                    1     7      0
+ETDService                            1     7      0
+McUICnt                               1     7      0
+TbtP2pShortcutService                 1     7      0
+IntelCpHDCPSvc                        1     7      0
+armsvc                                1     7      0
+ipfsvc                                1     7      0
+WsNativePushService                   1     6      0
+DefenderAiPlatformHost                1     6      0
+GameInputRawInputProxy                1     6      0
+OmenInstallMonitor                    1     6      0
+DefenderSessionHelper                 1     5      0
+AcrobatNotificationClient             1     4      0
+NgcIso                                1     4      0
+AdobeNotificationClient               1     4      0
+LsaIso                                1     4      0
+AdobeIPCBroker                        1     3      0
+System                                1     3    3.4
+mcapexe                               1     3      0
+smss                                  1     1      0
+CCXProcess                            1     1      0
+Idle                                  1     0      0
+
+Total CPU%: 15.1
+
+-------------------------------------------------------------------------------
+6. TOP 20 PROCESSES (extracted from the raw outputs above)
+-------------------------------------------------------------------------------
+6a. Top 20 by memory, grouped by name (R2-C; MemMB = sum of working sets)
+ 1. chrome (136) ................ 18675 MB  CPU 1.6%
+ 2. Code (20) ................... 3784 MB   CPU 0%
+ 3. svchost (97) ................ 1829 MB   CPU 2.0%
+ 4. msedgewebview2 (25) ......... 1148 MB   CPU 0%
+ 5. Rterm (8) ................... 957 MB    CPU 0%
+ 6. claude (2) .................. 535 MB    CPU 0.3%
+ 7. Memory Compression (1) ...... 533 MB    CPU 0%
+ 8. MsMpEng (1) ................. 518 MB    CPU 0.7%
+ 9. dwm (1) ..................... 456 MB    CPU 0.3%
+10. explorer (1) ................ 451 MB    CPU 1.8%
+11. LightStudio-background (1) .. 393 MB    CPU 2.0%
+12. msedge (7) .................. 387 MB    CPU 0%
+13. slack (5) ................... 355 MB    CPU 0%
+14. Chime (5) ................... 352 MB    CPU 0%
+15. EOSOverlayRenderer-Win64-Shipping (5) . 286 MB  CPU 0%
+16. OmenCommandCenterBackground (1) ....... 238 MB  CPU 0%
+17. BlueStacksServices (4) ...... 234 MB    CPU 0%
+18. RuntimeBroker (9) ........... 230 MB    CPU 0%
+19. WhatsApp.Root (1) ........... 217 MB    CPU 0%
+20. nvcontainer (4) ............. 213 MB    CPU 0.1%
+
+6b. Top 20 by memory, per individual process (R1-D) - see section 4 [R1-D].
+
+6c. Top 20 by current CPU, per process instance, 2 s sample (R1-D) - see
+    section 4 [R1-D].
+
+6d. Top 20 by current CPU, grouped by name, 3 s sample (R2-C). Only 25
+    names were above 0.0%, so this is the top 20 of those:
+ 1. System ...................... 3.4%
+ 2. svchost ..................... 2.0%
+ 3. LightStudio-background ...... 2.0%
+ 4. explorer .................... 1.8%
+ 5. SearchProtocolHost .......... 1.8%
+ 6. chrome ...................... 1.6%
+ 7. SearchIndexer ............... 1.3%
+ 8. MsMpEng ..................... 0.7%
+ 9. WmiPrvSE .................... 0.7%
+10. GoogleDriveFS ............... 0.5%
+11. RobloxPlayerBeta ............ 0.4%
+12. claude ...................... 0.3%
+13. dwm ......................... 0.3%
+14. lsass ....................... 0.3%
+15. MfeAVSvc .................... 0.2%
+16. NVDisplay.Container ......... 0.2%
+17-20. (tie at 0.1%) nvcontainer, OneDrive, SearchFilterHost, MMSSHOST
+     (dasHost, HPCommRecovery, OverlayHelper, tagsrv and ipf_helper were
+      also at 0.1%; there is no tiebreaker for the ordering.)
+    Note: grouped-name CPU values can be under-reported. Code showed 2.1%
+    in R1 but 0% in R2 (see section 9).
+
+-------------------------------------------------------------------------------
+7. ORIGINAL STREAMING RECOMMENDATIONS AND SUPPORTING EVIDENCE
+-------------------------------------------------------------------------------
+Recommendations as given in this session (summarized faithfully):
+
+Encoder: NVIDIA NVENC rather than x264. QuickSync only as an optional second
+encoder for a dual stream. AMF not applicable.
+  Evidence: RTX 4070 Laptop present (R1-A/B, R2-A); encoder idle with 0
+  sessions (R1-B); Intel UHD iGPU present (R2-A); no AMD GPU listed (R1-A).
+  NVENC codec support (H.264/HEVC/AV1) and QuickSync codec support were
+  INFERRED from the GPU models, not queried.
+
+Video: base 1920x1080, output 1920x1080, 60 FPS.
+  Evidence: both displays are 1920x1080 (R2-A). 60 FPS was chosen as a
+  platform norm and is not backed by any performance measurement.
+
+Twitch: NVENC H.264, CBR 6000 kbps, 2 s keyframe, P5, High Quality,
+  two-pass quarter resolution, High profile, look-ahead off, psycho-visual
+  on, B-frames 2, AAC 160 kbps / 48 kHz.
+  Fallback if upload < ~10 Mbps: 936p60 or 720p60 at 4500-6000 kbps.
+  Evidence: platform limits and preset choices are from general knowledge.
+  They were NOT checked against current Twitch documentation in this session.
+
+YouTube: NVENC AV1, CBR 8000-10000 kbps, 1080p60 (optional 1440p60 at
+  14-18 Mbps for YouTube's higher-quality transcode); H.264 fallback at 12 Mbps.
+  Evidence: general knowledge of YouTube ingest; NOT checked in this session.
+
+Both at once: Twitch H.264 at 6 Mbps plus YouTube AV1 at 8-10 Mbps through
+  Aitum Multistream or obs-multi-rtmp. Total about 15 Mbps; aim for 25 Mbps
+  or more sustained upload. Move Twitch to QuickSync H.264 if OBS shows
+  encoding lag.
+  Evidence: the single-NVENC capacity claim is an ESTIMATE; no encode test
+  was run. The upload requirement is arithmetic on the chosen bitrates.
+
+Laptop setup: set OBS to the NVIDIA GPU in Windows Graphics settings; use
+  Game Capture; stay plugged in with OMEN Performance mode; use Ethernet;
+  record to C:, not G:; ~18 GB/hour at 40 Mbps, ~3 h with 65 GB free.
+  Evidence: dual GPUs, with the internal 144 Hz panel on the iGPU (R2-A);
+  Realtek GbE adapter driver present but not up (R1-C, R2-B); 65 GB free
+  on C:, G: is Google Drive (R2-B).
+
+Background apps to close: Chrome, VS Code, R, database services, web
+  server, Slack, Chime, Teams, WhatsApp, Copilot, Codex, Claude, Roblox,
+  Epic + EOS overlay, Riot Client, BlueStacks services, OneDrive, Google
+  Drive (pause sync), VPN client (disconnect), Adobe CC / Acrobat helpers,
+  Spotify Launcher, LightStudio, Phone Link, Xbox app, Widgets, National
+  Instruments services. Keep: OBS, game, NVIDIA container, audio services,
+  OMEN Command Center, Defender. Note: McAfee and Defender both active.
+  Expected free RAM after closing: about 25 GB.
+  Evidence: R2-C process list. The ~25 GB figure is an ESTIMATE that adds up
+  working sets, which overstates what would really be freed (see section 9).
+
+-------------------------------------------------------------------------------
+8. ANSWERS TO VERIFICATION QUESTIONS
+-------------------------------------------------------------------------------
+Q1. Upload throughput or link speed?
+  Only adapter link speed (Wi-Fi to router: 865 Mbps via Get-NetAdapter,
+  1033 Mbps via Win32_NetworkAdapter). Internet upload throughput, latency,
+  jitter and packet loss to Twitch/YouTube ingest were NOT measured.
+
+Q2. Current CPU over an interval, or cumulative CPU time?
+  Both were collected, and they are different measures:
+  - R1-D "Top 20 by Memory" CPUsec column = CUMULATIVE CPU seconds since each
+    process started. It does not show current load.
+  - R1-D "Top 20 by CPU" = current utilization from \Process(*)\% Processor
+    Time, ONE 2-second sample, normalized to 24 logical processors.
+  - R2-C CPUpct = current utilization, ONE 3-second sample, grouped by name.
+  - Total CPU% (14.8 / 15.1) = one default-interval sample (~1 s).
+  - Win32_Processor LoadPercentage 30% = an instantaneous WMI value.
+  These were single short snapshots with no game running, so they say
+  nothing about CPU load while gaming and streaming.
+
+Q3. Memory pressure and paging, or only physical utilization?
+  Only physical memory: TotalVisibleMemorySize, FreePhysicalMemory and
+  per-process working sets. NOT measured: commit charge vs commit limit, page
+  file size and use, hard page faults/sec, standby/modified lists, compressed
+  memory size, and per-process private bytes. "In use" (~26.9 GB) was derived
+  as total minus free. It is not a measure of memory pressure.
+
+Q4. NVENC codec availability verified or inferred?
+  INFERRED from the GPU model (Ada Lovelace RTX 4070 Laptop). nvidia-smi
+  confirmed the encoder engine exists and was idle (encoder utilization 0%,
+  0 sessions), but no codec list was queried (e.g. OBS encoder list,
+  ffmpeg -encoders, or the NVENC SDK). AV1/HEVC/H.264 support is NOT directly
+  verified on this machine. QuickSync codec support is also inferred.
+
+Q5. Gaming/encoding performance measured or estimated?
+  ESTIMATED from hardware specs and general knowledge. No game, encode,
+  OBS session or test stream was run. Thermals and clocks under sustained
+  load were not observed.
+
+Q6. Classification of conclusions
+  DIRECTLY VERIFIED (read from command output):
+   - CPU model, cores/threads; RAM installed 32 GB, 2x16 GB DDR5-4800
+   - GPU models; NVIDIA VRAM 8188 MiB; NVIDIA driver 610.91 / 32.0.16.1091;
+     Intel UHD driver 31.0.101.5445
+   - HW GPU scheduling enabled on NVIDIA
+   - Encoder engine idle at the time measured (0%, 0 sessions)
+   - Displays: internal 1080p 144 Hz on the iGPU, 1080p ~60 Hz on the NVIDIA GPU
+   - Storage model and health, 65 GB free on C:, G: is Google Drive
+   - Only Wi-Fi was up; Realtek GbE and Lenovo USB Ethernet drivers installed
+   - Process names, counts and working-set sizes at measurement time;
+     Chrome had 136 processes
+   - McAfee components and Defender both running
+   - BIOS F.08, OS build 26300
+  INFERRED:
+   - NVENC supports AV1/HEVC/H.264; QuickSync supports H.264/HEVC (not AV1)
+   - Only one NVENC engine on this GPU
+   - The Realtek Ethernet port is physically present and usable
+   - PCIe Gen1 x8 reading is just power saving
+   - Optimus/iGPU routing may affect OBS capture on the internal panel
+   - FreePhysicalMemory represents available memory (WMI semantics; standby
+     handling was not cross-checked)
+  ESTIMATED:
+   - One NVENC can handle 1080p60 H.264 plus 1080p60 AV1 together without
+     encoding lag
+   - Bitrates/presets (6 Mbps Twitch, 8-10 Mbps YouTube AV1, etc.)
+   - Upload requirement of 25 Mbps or more for a dual stream
+   - Free RAM of about 25 GB after closing apps (overstated by summed
+     working sets)
+   - Recording size of ~18 GB/hour at 40 Mbps
+   - x264 would hurt game FPS on this CPU
+  UNVERIFIED:
+   - Actual internet upload speed and stability
+   - Current Twitch/YouTube ingest limits and codec support (from memory)
+   - Performance in the user's actual game(s) while streaming
+   - Thermal behavior under sustained load
+   - Whether the user can connect Ethernet
+   - OBS version, installed plugins and available encoders
+
+Q7. Missing information before settings can be recommended reliably
+   1. Sustained upload throughput plus latency, jitter and packet loss to
+      Twitch and YouTube ingest (ideally Ethernet and Wi-Fi compared).
+   2. Which game(s) and at what settings and FPS; which display the game
+      runs on; whether the laptop has a MUX switch / Advanced Optimus mode.
+   3. Performance during a real encode: OBS stats (render/encode lag,
+      skipped and dropped frames), NVENC utilization, GPU/CPU utilization,
+      clocks and temperatures over 10+ minutes of gaming plus streaming.
+   4. Directly verified NVENC/QuickSync codec list (from OBS or ffmpeg).
+   5. Memory commit/paging data and private bytes, to size RAM headroom.
+   6. OBS version, plugins, scene complexity, and whether local recording
+      will run at the same time.
+   7. Account and platform details: Twitch Enhanced Broadcasting
+      eligibility, YouTube latency mode, and target audience devices.
+   8. Current Twitch/YouTube official ingest limits (check the docs).
+
+Q8. Errors, inaccessible metrics, truncation, permission limits
+   - No command returned an error.
+   - PERMISSIONS: the session appears NON-ELEVATED. Get-Process returned 0
+     CPU seconds for protected processes (MsMpEng, dwm, Memory Compression).
+     That is consistent with access being denied, not with real zero use.
+     Some per-process details may be incomplete for system and protected
+     processes.
+   - TRUNCATION/FILTERING:
+     * dxdiag output was filtered by keyword and DE-DUPLICATED
+       (Select-Object -Unique). Repeated identical lines were dropped, and
+       several lines lost their device context ("Driver Version: Unknown",
+       "Driver Version: 31.0.101.5590", "HW Memory: 0", "Video Processor:"
+       cannot be tied to a device with certainty). The full report was
+       written to the session scratchpad and was not reviewed. It is NOT
+       included here and should be treated as UNAVAILABLE for this file.
+     * R1-D showed only the top 20 by memory and by CPU. R2-C showed all
+       processes, grouped by name.
+     * Win32_PnPSignedDriver results were limited to the DISPLAY, NET and
+       MEDIA classes and de-duplicated by name.
+   - WMI QUIRKS / MISLEADING FIELDS:
+     * Win32_VideoController AdapterRAM caps at 4 GB (reported 4293918720
+       for an 8 GB GPU). Use nvidia-smi/dxdiag instead.
+     * Win32_VideoController CurrentRefreshRate reported 59 Hz for both
+       adapters. dxdiag shows the internal panel at 144 Hz. The earlier
+       statement "Windows reports 59 Hz" was incomplete.
+     * Win32_Processor MaxClockSpeed (2100) is the base clock, not boost.
+     * Win32_NetworkAdapter reports AdapterType "Ethernet 802.3" for the
+       Wi-Fi adapter, and its speed (1033 Mbps) differs from Get-NetAdapter
+       (865 Mbps).
+     * nvidia-smi flagged its "Driver Version" and "CUDA Version" fields as
+       deprecated. This is informational only.
+   - METHOD CAVEATS:
+     * R2-C maps CPU counter instance names to process names by lower-casing
+       and stripping "#N". Names that differ between the counter and
+       Get-Process can show 0%. Example: Code showed 2.1% in R1 but 0% in R2.
+     * Summed working sets (e.g. chrome 18,675 MB) double-count shared
+       pages. They OVERSTATE the real footprint and the RAM that closing
+       the app would free.
+     * Earlier in-session statements were revised as more data arrived:
+       Chrome "about 8 GB or more" (from top-20 only) became 18.7 GB summed
+       working set (overstated), and "display 59 Hz" became internal 144 Hz.
+   - SIDE EFFECT: dxdiag /t wrote one report file to the session scratchpad
+     (temporary folder). No system settings were changed, and nothing was
+     installed or deleted.
