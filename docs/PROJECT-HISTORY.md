@@ -32,6 +32,8 @@ The objective then grew into a comprehensive investigation of the laptop's **max
 | ~23:00 | Workspace copied to `%USERPROFILE%\Documents\PersonalProjects\streaming-audit` and verified by hash comparison. The original was renamed as superseded and retired; three ZIP backups were made. The planned OBS GPU test and the separate project were added to the task register | `CURRENT-STATUS.md` §1, §7 |
 | 2026-11-27 | Documentation accuracy and beginner-readiness review: `docs/START-HERE.md` added; the intended order of work recorded; separate repositories decided for future projects | `CURRENT-STATUS.md` §8; `docs/DECISIONS-LOG.md` D-26–D-28 |
 | 2026-11-27 | Public-repository preparation: the workspace was copied to `streaming-capability-investigation` with a git-ignored `private/` layer holding the unredacted originals. Every file was reviewed, a few personal details were withheld from the tracked layer, and licenses and Git configuration files were added. The push is left to the user | `tasks/public-repository-preparation.md` §5; `docs/PUBLIC-RELEASE-NOTES.md`; D-29–D-33 |
+| 2026-11-27 (afternoon) | **First publication:** the user initialized Git, ran the privacy checks and pushed one commit (68 files) to a public GitHub repository | `tasks/public-repository-preparation.md` §6; D-35 |
+| 2026-11-27 (after publication) | Second documentation review: publication status updated everywhere, Git and GitHub explained for beginners, stale notes corrected. No file deleted | `CURRENT-STATUS.md` §1 |
 
 ## 3. Phase narrative (short)
 

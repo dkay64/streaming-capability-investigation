@@ -9,13 +9,13 @@ This is an engineering workspace built around an evidence-based investigation of
 The workspace also serves as:
 - a durable knowledge base for future streaming, OBS and performance work;
 - a home for future engineering projects that the user explicitly introduces;
-- a **public GitHub repository**, `streaming-capability-investigation`. Its content was prepared on 2026-11-27; the user does Git and the push manually (`tasks/public-repository-preparation.md` §5).
+- a **public GitHub repository**, `streaming-capability-investigation`. It was first published on 2026-11-27 (commit `5acdcdb`, 68 files). The user does all Git work manually (`tasks/public-repository-preparation.md` §5–§6).
 
 **The workspace files are the source of truth.** Do not depend on earlier AI conversations, `claude --continue`, auto-memory or compaction summaries. If memory and the files disagree, the files win.
 
 ## 2. Current status (one line; details in `CURRENT-STATUS.md`)
 
-The comprehensive investigation is **paused after Phase 2 Checkpoint 1**. B2-pre was skipped. Checkpoint 2, the formal Phase 3 checklist (`14-phase3-obs-setup-checklist.md`, not yet created) and all later phases are pending. One informal recording and one informal Twitch stream have been done; they are **not** benchmarks. Task 2 (the pre-stream checker) is deferred and not started. Task 3 (public release) has its content prepared; the push is pending and done by the user. An informal OBS GPU-preference test is planned, and a separate engineering project is not yet introduced. The user's intended order of work is in `CURRENT-STATUS.md` §8. Task numbers differ between documents, so match tasks by name.
+The comprehensive investigation is **paused after Phase 2 Checkpoint 1**. B2-pre was skipped. Checkpoint 2, the formal Phase 3 checklist (`14-phase3-obs-setup-checklist.md`, not yet created) and all later phases are pending. One informal recording and one informal Twitch stream have been done; they are **not** benchmarks. Task 2 (the pre-stream checker) is deferred and not started. Task 3 (public release) is complete: the repository was published on 2026-11-27. An informal OBS GPU-preference test is planned, and a separate engineering project is not yet introduced. The user's intended order of work is in `CURRENT-STATUS.md` §8. Task numbers differ between documents, so match tasks by name.
 
 The working location is `%USERPROFILE%\Documents\PersonalProjects\streaming-capability-investigation` (since 2026-11-27). Earlier copies (`…\streaming-audit`) are superseded; never edit them (`CURRENT-STATUS.md` §7).
 
@@ -44,6 +44,7 @@ The working location is `%USERPROFILE%\Documents\PersonalProjects\streaming-capa
    - New sensitive material (unredacted output, identifiers, personal notes) goes under `private/`.
    - Historical files in the tracked layer carry dated publication redactions; their unredacted versions are in `private/originals/`. Rule 4 still applies to both copies.
    - **Never run Git commands** (init, add, commit, remote, push) unless the user explicitly asks in that session. The user does Git manually.
+   - Edits here reach GitHub only when the user commits and pushes them. After changing tracked files, remind the user, and point to `private/GIT-PUSH-INSTRUCTIONS.md` (Part G for Git Bash, which the user uses; Part E for PowerShell). Never write an email address into a tracked file; the pre-push check rejects it.
 
 ## 4. Task routing — read only what the task needs
 

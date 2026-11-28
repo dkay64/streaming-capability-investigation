@@ -7,6 +7,8 @@
 
 ---
 
+> **Location and publication note (added 2026-11-27).** The workspace path in the next sentence is historical. The workspace is now `%USERPROFILE%\Documents\PersonalProjects\streaming-capability-investigation`. Since 2026-11-27 it has also been a public GitHub repository with a local-only, git-ignored `private/` folder. Follow `CLAUDE.md` rule 8 for privacy-safe writing, and read `tasks/full-investigation.md` §3a for the changes since this prompt was written. Everything else below is the original prompt.
+
 You are resuming a **paused**, multi-session, phase-gated investigation in the workspace `%USERPROFILE%\streaming-audit\`.
 
 The investigation determines the **maximum practical gaming, livestreaming, multistreaming, local recording and content-creation capabilities** of my existing laptop before I buy any hardware or commit to a configuration. The laptop is an HP OMEN 17 (i7-13700HX, 32 GB RAM, RTX 4070 Laptop GPU, 1 TB NVMe), with a ThinkPad USB-C Dock Gen 2, two external monitors, a Logitech C310 webcam and a Blue Yeti microphone.

@@ -71,6 +71,8 @@ Details, unit reconciliation and limitations: [`docs/FINDINGS-AND-LIMITATIONS.md
 | `LICENSE`, `LICENSE-docs` | MIT license for the scripts; CC BY 4.0 for documentation and data (see [License](#license)) |
 | `.gitignore`, `.gitattributes` | Keep local-only material out of Git; keep evidence files byte-exact |
 
+The owner's working copy also has a `private/` folder, which holds the unredacted originals. It is deliberately never uploaded, so it does not appear on GitHub.
+
 Full file map and canonical sources: [`WORKSPACE-INDEX.md`](WORKSPACE-INDEX.md).
 
 ## Tools
@@ -100,7 +102,7 @@ The scripts were written for this investigation and validated on this one machin
 
 ## Privacy
 
-This public version was reviewed file by file before publication (2026-11-27). A small number of personal details are **withheld**: the Windows user name in two historical paths, the internet provider and household device counts, speed-test server and Twitch ingest locations, a printer model, the first stream's title, one description of a separate project, and the product names of the VPN, remote-access, web-server and database software (named only by category). No credentials, stream keys, account or channel names, IP or MAC addresses, Wi-Fi names or serial numbers were ever recorded. Hardware models, other software versions and process names are kept as technical data. What was changed, by category, is listed in [`docs/PUBLIC-RELEASE-NOTES.md`](docs/PUBLIC-RELEASE-NOTES.md).
+This public version was reviewed file by file before publication (2026-11-27). A small number of personal details are **withheld**: the Windows user name in three historical folder paths, the internet provider and household device counts, speed-test server and Twitch ingest locations, a printer model, the first stream's title, one description of a separate project, and the product names of the VPN, remote-access, web-server and database software (named only by category). No credentials, stream keys, account or channel names, IP or MAC addresses, Wi-Fi names or serial numbers were ever recorded. Hardware models, other software versions and process names are kept as technical data. What was changed, by category, is listed in [`docs/PUBLIC-RELEASE-NOTES.md`](docs/PUBLIC-RELEASE-NOTES.md).
 
 ## License
 
@@ -111,8 +113,8 @@ This public version was reviewed file by file before publication (2026-11-27). A
 
 The owner's intended order, recorded on 2026-11-27. Each item starts only when the owner asks for it (details: [`CURRENT-STATUS.md`](CURRENT-STATUS.md) §8):
 
-1. Documentation accuracy and beginner-readiness review (done 2026-11-27).
-2. Preparing this repository for publication, including the new name (content done 2026-11-27).
+1. Documentation accuracy and beginner-readiness review (done 2026-11-27; a second pass followed publication).
+2. Preparing this repository for publication, including the new name (done; first published 2026-11-27).
 3. A pre-stream readiness checker, in its own separate repository.
 4. An informal ~2-minute OBS test of the NVIDIA GPU setting, run whenever the owner is next ready to stream.
 5. A separate, related engineering project, in its own repository.

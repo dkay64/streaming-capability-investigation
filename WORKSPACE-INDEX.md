@@ -28,11 +28,12 @@ streaming-capability-investigation/   (named streaming-audit until 2026-11-27)
 ├── evidence/                     Raw measurement data (immutable once written)
 ├── LICENSE, LICENSE-docs         MIT (scripts) and CC BY 4.0 (docs, reports, data)
 ├── .gitignore, .gitattributes    Keep private/ and .claude/ out of Git; keep evidence byte-exact
-├── .claude/                      Claude Code's local settings (machine-specific; written by the tool; not published)
+├── .git/                         Git's own database (created by the user's `git init`, 2026-11-27). Never edit by hand; never published as a file
+├── .claude/                      Only if Claude Code saves local settings here (absent on 2026-11-27); machine-specific; never published
 └── private/                      LOCAL ONLY, git-ignored: unredacted originals, redaction map, manifest, push guide
 ```
 
-**Two layers (since 2026-11-27).** Everything except `private/` and `.claude/settings.local.json` is the **tracked, publishable layer** and has been privacy-reviewed (`docs/PUBLIC-RELEASE-NOTES.md`). `private/` exists only on the owner's machine; see `CLAUDE.md` rule 8 before using it.
+**Two layers (since 2026-11-27).** Everything except `private/`, `.git/` and `.claude/` is the **tracked, published layer** and has been privacy-reviewed (`docs/PUBLIC-RELEASE-NOTES.md`). It was first pushed to GitHub on 2026-11-27 (commit `5acdcdb`, 68 files). GitHub shows only what the user has since committed and pushed, so this folder can be ahead of it. `private/` exists only on the owner's machine; see `CLAUDE.md` rule 8 before using it.
 
 **Updated 2026-11-27:** future engineering projects, including the pre-stream checker, live in **their own repositories outside this workspace** (`procedures/SESSION-WORKFLOW.md` §5). The earlier `projects/<name>/` convention is superseded and was never used. **New readers:** start with `docs/START-HERE.md`.
 
@@ -57,7 +58,7 @@ Each kind of fact has one authoritative home. Other files summarize it and link 
 | Diagnostic commands, raw-output notes, inconsistencies | `07-diagnostic-evidence.md` | §5b covers Phase 2 |
 | Pre-reboot (16:40) state | `08-pre-reboot-update.md` | |
 | OMEN settings and their meaning | `09-omen-configuration-analysis.md` | Post-reboot verification: `13` §5.2 |
-| Phase 1 manual checklist | `12-manual-preparation-checklist.md` | Historical; contains a hard-coded home path (see `docs/OPEN-ITEMS.md` §6) |
+| Phase 1 manual checklist | `12-manual-preparation-checklist.md` | Historical; its §E folder path is the first location (dated location note added 2026-11-27) |
 | B0 baseline and historical memory comparison | `13-post-reboot-baseline.md` §6–§9 | Raw: `evidence/2026-11-26_post-reboot-clean/` |
 | Pause point and deferred items | `13` §17 | |
 | Informal recording, stream and moderation | `tonight-stream-notes.txt` | The final "User clarifications" section takes precedence over earlier text in that file |
@@ -82,10 +83,10 @@ Each kind of fact has one authoritative home. Other files summarize it and link 
 | Path | Purpose | Status | Type | Used for |
 |---|---|---|---|---|
 | `CLAUDE.md` | Session rules and task routing | Current | Instructions | Every session |
-| `README.md` | Human-readable overview | Current | Derived | Orientation; future public README |
+| `README.md` | Human-readable overview | Current | Derived | Orientation; the GitHub front page |
 | `WORKSPACE-INDEX.md` | This map | Current | Navigation | Every session as needed |
 | `CURRENT-STATUS.md` | Task and phase status | Current | Status | Every session |
-| `RESUME-FULL-INVESTIGATION.md` | Paste-in prompt to resume the investigation | Current (written at the pause; context-recovery note added in Task 1; location note added 2026-11-26). Its paths are historical | Instructions | Resuming the investigation |
+| `RESUME-FULL-INVESTIGATION.md` | Paste-in prompt to resume the investigation | Current (written at the pause; context-recovery note added in Task 1; location notes added 2026-11-26 and 2026-11-27, the latter also inside the paste-in part). Its original paths are historical | Instructions | Resuming the investigation |
 | `tonight-stream-notes.txt` | Informal OBS setup, recording, stream, moderation, plus late-evening clarifications | Current for the informal session | [USER]/[SCREENSHOT]/[DERIVED] record | Streaming troubleshooting; Phase 3 reconciliation |
 | `00-initial-diagnostics.txt` | First diagnostic pass (~15:01–15:14) | Historical, **immutable** original (SHA-256 prefix 2A40A3C6CB44CB80) kept in `private/originals/`; the public copy has dated publication generalizations (`docs/PUBLIC-RELEASE-NOTES.md`) | Raw-ish evidence | Provenance of the initial inventory |
 | `01-requirements-and-plan.md` | Requirements, constraints, change log | Current (source of truth for scope) | Authoritative requirements | All investigation work |
@@ -102,7 +103,8 @@ Each kind of fact has one authoritative home. Other files summarize it and link 
 | `12-manual-preparation-checklist.md` | Phase 1 checklist | Historical (completed) | Procedure | Reference only |
 | `13-post-reboot-baseline.md` | Phase 2: verification, B0, comparison, pause (§17) | Current (latest report) | Authoritative measurements | B0, memory, storage, readiness |
 | `streaming-report.md` | Consolidated report and decision matrix | Partially superseded (current to B0 at 18:50; status note added in Task 1) | Consolidated summary | Overview of findings |
-| `.claude/settings.local.json` | Claude Code's local permission settings for this folder | Machine-specific; maintained by Claude Code, not by hand | Tool configuration | Not project content. Contains the Windows user name: **never publish**; excluded by `.gitignore` |
+| `.claude/settings.local.json` | Claude Code's local permission settings for this folder, if the tool creates them | **Absent** on 2026-11-27: it was not copied into this folder, and Claude Code has not recreated it. If it appears, it is machine-specific and maintained by the tool | Tool configuration | Not project content. It may contain the Windows user name: **never publish**; excluded by `.gitignore` |
+| `.git/` | Git's internal database: history, branches and the link to GitHub | Created by the user on 2026-11-27 | Tool data | Managed only by Git commands, which the user runs. Never edit, move or delete it by hand |
 | `LICENSE` | MIT License for `scripts/` | Current (2026-11-27) | Legal | Reuse terms for code |
 | `LICENSE-docs` | CC BY 4.0 notice for documentation, reports and data | Current (2026-11-27) | Legal | Reuse terms for everything except `scripts/` |
 | `.gitignore` | Keeps `private/`, `.claude/`, recordings and archives out of Git | Current (2026-11-27) | Git configuration | **Never weaken the `private/` rule** |
@@ -134,7 +136,7 @@ Each kind of fact has one authoritative home. Other files summarize it and link 
 |---|---|
 | `tasks/full-investigation.md` | Paused investigation: resume point and what changed since the pause |
 | `tasks/pre-stream-readiness-checker.md` | Task 2 scope (deferred; to be built in a separate repository) |
-| `tasks/public-repository-preparation.md` | Task 3 scope and completion record (content prepared 2026-11-27; push by the user) |
+| `tasks/public-repository-preparation.md` | Task 3 scope and completion record (complete; first published 2026-11-27) |
 | `procedures/SESSION-WORKFLOW.md` | Session start, handoff, documentation maintenance, new projects |
 | `procedures/SAFETY-AND-PRIVACY.md` | Authorization matrix, privacy and redaction rules, stop conditions |
 

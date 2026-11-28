@@ -52,7 +52,7 @@ No part number in this repository is a unique serial number.
 ## 4. What is not published
 
 - **`private/`** (excluded by `.gitignore`) exists only on the author's machine. It holds the unredacted originals, the map of withheld values and internal checklists.
-- **`.claude/settings.local.json`** (excluded) holds Claude Code's machine-specific settings.
+- **`.claude/`** (excluded): Claude Code's machine-specific settings, if the tool creates them. None existed at the first publication.
 - **Recordings** (the informal test recording and any future captures) are never stored in the repository.
 
 ## 5. Integrity notes
@@ -66,3 +66,13 @@ No part number in this repository is a unique serial number.
 - The review covered the files as they existed on 2026-11-27. Any later addition must be written privacy-safe from the start (`CLAUDE.md` rule 8).
 - Combinations of public facts (hardware, software list, dates) describe this one laptop. They are not believed to identify its owner or to expose it to attack, because no network identifiers, account names or locations finer than "home internet connection" remain.
 - Git history: none existed before this release, so there was no history to review.
+
+## 7. Publication (added 2026-11-27)
+
+- **First published:** 2026-11-27, as a single commit (`5acdcdb`, 68 files), pushed by the owner by hand.
+- **Checks before the push:**
+  - the staged file list was reviewed;
+  - nothing under `private/` or `.claude/` was staged;
+  - a search for withheld values, an email-address search and a recording/archive search all returned nothing.
+- **Commit author:** commits use GitHub's private "noreply" address, not a personal email.
+- **Later changes:** each update is published by a new commit after the same checks (`tasks/public-repository-preparation.md` §6). Files in this repository can therefore be newer than the copy on GitHub until the owner pushes.

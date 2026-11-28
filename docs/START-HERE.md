@@ -1,6 +1,6 @@
 # Start Here: A Plain-Language Guide to This Workspace
 
-**Written:** 2026-11-27. **Audience:** anyone opening this folder for the first time, including people with little or no background in streaming, PC hardware or this project, and AI agents starting a fresh session.
+**Written:** 2026-11-27; updated the same day after the first publication on GitHub. **Audience:** anyone opening this folder for the first time, including people with little or no background in streaming, PC hardware or this project, and AI agents starting a fresh session.
 
 This guide explains what the project is, the background ideas you need, what every file is for, and what tends to confuse new readers. It summarizes; it does not replace the source documents. If this guide and a source document disagree, the source document wins. The current status of every task is always in [`CURRENT-STATUS.md`](../CURRENT-STATUS.md).
 
@@ -16,7 +16,8 @@ The work is done with the help of an AI coding assistant (Claude Code) running o
 
 - **Formal investigation:** paused after its second phase. Most planned tests have not run. No conclusion about the laptop's maximum capability exists yet.
 - **Informal practice:** a ~7-minute local recording and a ~5.5-minute Twitch stream at 1080p and 60 frames per second both worked. Some frames were late (about 0.6%), and the cause is unknown. These were practice runs, not controlled tests.
-- **Planned next work:** listed in `CURRENT-STATUS.md` §1 (task register) and §8 (intended order). Nothing starts until the owner asks for it.
+- **Public repository:** this folder was published on GitHub on 2026-11-27, with personal details withheld (`docs/PUBLIC-RELEASE-NOTES.md`). See §8 for how the folder and the GitHub copy relate.
+- **Planned next work:** listed in `CURRENT-STATUS.md` §1 (task register) and §8 (intended order): a pre-stream checker, a short OBS test, a separate engineering project, then resuming the investigation. Nothing starts until the owner asks for it.
 
 ## 3. Background: how streaming and recording work
 
@@ -113,6 +114,19 @@ General background in plain language. These are explanations, not measurements f
 | **Read-only** | Looking without changing anything. The default for all work here |
 | **Claude Code / `CLAUDE.md`** | Claude Code is the AI assistant used here. `CLAUDE.md` is its instruction file, loaded automatically in every session |
 
+### Git and GitHub (how the files are published)
+
+| Term | Plain meaning |
+|---|---|
+| **Git** | A program that keeps a history of a folder's files. Each saved snapshot is a *commit* |
+| **Repository ("repo")** | A folder tracked by Git, together with its history. Git keeps the history in a hidden `.git/` folder |
+| **GitHub** | A website that hosts copies of Git repositories. This one is public, so anyone can read it |
+| **Stage, commit, push** | *Stage* (`git add`) picks the changes to save; *commit* saves them as a snapshot on this computer; *push* uploads new commits to GitHub. Until the owner pushes, a change exists only on this computer |
+| **`.gitignore`** | A list of files and folders Git must never track. Here it keeps `private/` off GitHub |
+| **Tracked layer / `private/`** | *Tracked* files are the ones Git publishes. `private/` is ignored, so it stays on the owner's computer |
+| **Commit author / "noreply" address** | Every commit records an author name and email publicly. The owner's commits use GitHub's private "noreply" address instead of a personal email |
+| **Redaction** | Replacing a sensitive detail with a neutral placeholder, such as `%USERPROFILE%` or `<vpn-service>` |
+
 ## 5. What every file and folder is for
 
 Status words (Current, Historical, and so on) are defined in `WORKSPACE-INDEX.md`, which is also the canonical file map.
@@ -129,7 +143,7 @@ Status words (Current, Historical, and so on) are defined in `WORKSPACE-INDEX.md
 
 ### The investigation record (root, numbered in the order they were written)
 
-All were written on 2026-11-26. **Later reports correct earlier ones**, so an older report can contain statements that are no longer true. `WORKSPACE-INDEX.md` §3 says which.
+All were written on 2026-11-26. Some received short, dated notes later (for example on 2026-11-27, for publication); the notes are marked as additions, and the original text is unchanged. **Later reports correct earlier ones**, so an older report can contain statements that are no longer true. `WORKSPACE-INDEX.md` §3 says which.
 
 | File | What it is for |
 |---|---|
@@ -171,8 +185,8 @@ All were written on 2026-11-26. **Later reports correct earlier ones**, so an ol
 | File | What it is for |
 |---|---|
 | `tasks/full-investigation.md` | The paused investigation: where it stopped and what changed since |
-| `tasks/pre-stream-readiness-checker.md` | A planned "run before every stream" check. Not started |
-| `tasks/public-repository-preparation.md` | Planned work to make this folder safe and presentable as a public GitHub repository. Not started |
+| `tasks/pre-stream-readiness-checker.md` | A planned "run before every stream" check. Not started; it will be built in its own repository |
+| `tasks/public-repository-preparation.md` | The work that made this folder safe and presentable as a public GitHub repository, and its record. **Done**; first published 2026-11-27 |
 | `procedures/SESSION-WORKFLOW.md` | How a work session should start, hand off and update the documents |
 | `procedures/SAFETY-AND-PRIVACY.md` | What needs the owner's approval, what is never allowed, and what must be kept private |
 
@@ -217,13 +231,13 @@ What the files inside contain:
 | `LICENSE-docs` | The CC BY 4.0 license: how others may reuse the documents and data (with credit) |
 | `.gitignore` | Tells Git which files must never be uploaded, above all `private/` |
 | `.gitattributes` | Tells Git to keep the evidence files byte-for-byte identical |
-| `.claude/settings.local.json` | Claude Code's local permission settings for this folder, written automatically by the tool. Machine-specific; it contains a local path with the Windows user name. Leave it in place; `.gitignore` keeps it out of the public repository |
+| `.git/` (hidden) | Git's own database for this folder: the history and the link to GitHub. Never edit it by hand. It exists only in the owner's copy and in clones |
+| `.claude/settings.local.json` | Claude Code's local permission settings, **if** the tool creates them (none existed on 2026-11-27). Machine-specific and possibly containing the Windows user name. If it appears, leave it in place; `.gitignore` keeps it out of the public repository |
 | `private/` | **Exists only on the owner's computer and is never uploaded.** It holds an exact copy of every file as it was before publication (`private/originals/`), a list of the details withheld from the public copy, a per-file checklist and the owner's upload instructions. If you are reading this on GitHub, it is absent by design |
 
 ### Things that do not exist yet (on purpose)
 
 - `14-phase3-obs-setup-checklist.md`: the next investigation report, reserved until that work resumes.
-- Git history: the owner sets up Git and uploads the repository manually.
 - `.env`: not needed. Nothing here uses secret keys or configuration variables, and credentials must never be stored in this folder.
 - Folders for separate projects: the pre-stream checker and the separate engineering project will each get **their own repository outside this folder** (`docs/DECISIONS-LOG.md` D-27).
 
@@ -239,6 +253,7 @@ What the files inside contain:
 | Understand the full test plan | `docs/SCOPE-AND-REQUIREMENTS-MAP.md`, then `06` and `11` |
 | Check whether something needs approval | `procedures/SAFETY-AND-PRIVACY.md` |
 | Find any file or the authoritative source for a fact | `WORKSPACE-INDEX.md` |
+| Understand what is public and how updates get published | §8 below, then `docs/PUBLIC-RELEASE-NOTES.md` |
 
 ## 7. Things that commonly confuse new readers
 
@@ -252,3 +267,14 @@ What the files inside contain:
 8. **Paths use `%USERPROFILE%`** instead of the real home folder, for privacy. In the public copy, the few historical paths that contained the real user name were changed to `%USERPROFILE%` too.
 9. **The workspace was renamed and moved.** It started as `streaming-audit` in the home folder, moved to `Documents\PersonalProjects\streaming-audit` on 2026-11-26, and became `Documents\PersonalProjects\streaming-capability-investigation` on 2026-11-27. Paths in older files describe the old locations (`CURRENT-STATUS.md` §7).
 10. **"Withheld" means private, not lost.** A few personal details are withheld from the public copy (`docs/PUBLIC-RELEASE-NOTES.md`). On the owner's computer the originals are kept in `private/`.
+11. **The folder and GitHub can differ for a while.** Edits made on the owner's computer appear on GitHub only after the owner commits and pushes them (§8).
+12. **Old copies named `streaming-audit` may exist outside this repository** on the owner's computer. They are superseded snapshots with outdated instructions. Never work in them; everything they contain is preserved here and in `private/originals/`.
+13. **Some files are about the project's own housekeeping, not about the laptop.** For example, `docs/CONTEXT-COVERAGE.md`, `docs/CONSOLIDATION-PROGRESS.md` and `docs/PUBLIC-RELEASE-NOTES.md` describe how the documentation was assembled and published. You can skip them if you only want the findings.
+
+## 8. This folder and the public GitHub copy
+
+- **The owner's folder is the master copy.** GitHub holds the last version the owner pushed. The first publication was on 2026-11-27 (68 files).
+- **What is published:** everything except `private/` (local only), `.git/` (Git's own data) and `.claude/` (tool settings). `.gitignore` enforces this.
+- **Who publishes:** only the owner, by hand. AI assistants working here never run Git commands unless the owner asks in that session.
+- **Before every push**, the owner runs privacy checks on the staged files. They confirm that nothing from `private/` is included, and that no withheld names, email addresses, recordings or archives are present. The checklist is in `private/GIT-PUSH-INSTRUCTIONS.md` (local only).
+- **Reading on GitHub?** The `private/` folder, the push checklist and the redaction map referred to in some files are absent by design. Everything needed to follow the investigation is in the published files.

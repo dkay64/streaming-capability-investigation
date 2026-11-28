@@ -54,6 +54,7 @@ Update only the canonical home of each changed fact (`WORKSPACE-INDEX.md` §2), 
 | New file or folder | `WORKSPACE-INDEX.md` §3 |
 | Session rules changed by the user | `CLAUDE.md` (keep it concise) and `procedures/SAFETY-AND-PRIVACY.md` |
 | Any new or changed tracked file (since 2026-11-27, the repository is public) | Check it against `procedures/SAFETY-AND-PRIVACY.md` §5 before saving. Unredacted material goes in `private/`; if something is withheld from a tracked file, add the value to `private/REDACTION-MAP.md` and the category to `docs/PUBLIC-RELEASE-NOTES.md` |
+| Tracked files changed in this session (since the first push, 2026-11-27) | At the end, tell the user which files changed and that they reach GitHub only after the user commits and pushes (`private/GIT-PUSH-INSTRUCTIONS.md` Part G for Git Bash, Part E for PowerShell). Do not run Git yourself |
 
 **Do not:**
 - rewrite the documentation system after small interactions;

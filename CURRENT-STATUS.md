@@ -1,6 +1,6 @@
 # Current Status
 
-**As of:** 2026-11-27 (public-repository preparation). The latest documented observation of the laptop itself is still 2026-11-26: the user's clarifications at about 22:10. No measurement or system check has been made since.
+**As of:** 2026-11-27, after the first publication on GitHub and a second documentation review. The latest documented observation of the laptop itself is still 2026-11-26: the user's clarifications at about 22:10. No measurement or system check has been made since.
 **This file is authoritative for task status.** Measurements and configuration details live in the canonical sources listed in `WORKSPACE-INDEX.md` §2.
 
 Nothing below is authorization to act. A task runs only when the user explicitly asks for it in the current session.
@@ -15,10 +15,10 @@ Nothing below is authorization to act. A task runs only when the user explicitly
 | **Informal session notes and late-evening clarifications** | **COMPLETE** | `tonight-stream-notes.txt` | — |
 | **Task 1 — context consolidation and workspace organization** | **COMPLETE** (2026-11-26); progress record in `docs/CONSOLIDATION-PROGRESS.md` | `CLAUDE.md`, `WORKSPACE-INDEX.md` | Maintain per `procedures/SESSION-WORKFLOW.md` §4 |
 | **Task 2 — pre-stream readiness checker** | **DEFERRED — not started** | `tasks/pre-stream-readiness-checker.md` | Requirements and design, only on explicit request. To be built in its **own separate repository** outside this workspace (D-27) |
-| **Task 3 — public GitHub repository preparation** | **CONTENT PREPARED** (2026-11-27); **Git setup and push pending, done manually by the user** | `tasks/public-repository-preparation.md` §5; `docs/PUBLIC-RELEASE-NOTES.md` | Every file reviewed; the tracked layer redacted; unredacted originals kept in the git-ignored `private/` folder; renamed `streaming-capability-investigation`; licenses added. The user follows `private/GIT-PUSH-INSTRUCTIONS.md` (local only). Claude runs no Git commands |
+| **Task 3 — public GitHub repository preparation** | **COMPLETE — PUBLISHED** (2026-11-27). The user pushed commit `5acdcdb` (68 files) to GitHub; the local `origin/main` reference matches it [MEASURED: read from `.git/`, no Git command run] | `tasks/public-repository-preparation.md` §5–§6; `docs/PUBLIC-RELEASE-NOTES.md` | Ongoing maintenance only. Later changes reach GitHub when the user commits and pushes them (`private/GIT-PUSH-INSTRUCTIONS.md`, local only: Part G for Git Bash, Part E for PowerShell). Claude runs no Git commands |
 | **Informal OBS test with the NVIDIA GPU preference** (added 2026-11-26) | **PLANNED — not started**; informal, **not** a benchmark | `docs/OPEN-ITEMS.md` O-1, O-2 and §7 candidate next step 1 | When the user is next ready to stream, they will reset OBS Stats, run a ~2-minute OBS recording, and report the rendering-lag, encoding-lag and dropped-frame numbers to Claude Code. Record the result in a new dated file and in `docs/OPEN-ITEMS.md` O-2; do not edit `tonight-stream-notes.txt` |
 | **Separate engineering project (name to be decided)** (added 2026-11-26) | **NOT INTRODUCED** | — (its context is in a separate conversation) | Related to this workspace. Ask the user for its context, ideas and documents before starting. It will live in its **own separate repository** outside this workspace (D-27; updated 2026-11-27, superseding "its own folder"). Nothing exists yet |
-| **Documentation accuracy and beginner-readiness review** (2026-11-27) | **COMPLETE** (2026-11-27) | `docs/START-HERE.md` (new) | Done: accuracy check of the current documents, new plain-language guide, status and task-scope updates. No file deleted; historical files untouched. Maintain per `procedures/SESSION-WORKFLOW.md` §4 |
+| **Documentation accuracy and beginner-readiness review** (2026-11-27) | **COMPLETE** (2026-11-27, two passes) | `docs/START-HERE.md` | First pass, before publication: accuracy check, new plain-language guide, status and task-scope updates. **Second pass, after publication (user request, 2026-11-27):** publication status brought up to date everywhere; Git and GitHub explained for beginners (`docs/START-HERE.md` §4, §8); stale `.claude/` descriptions corrected; a location correction added inside the paste-in part of `RESUME-FULL-INVESTIGATION.md`; Git Bash versions added to the local push guide. No file deleted; historical files received dated notes only. These edits reach GitHub only after the user's next commit and push |
 
 **Task numbering clarification (added 2026-11-26).** `tonight-stream-notes.txt` §13 numbers its future tasks differently from this register. That historical text is kept unchanged. The mapping is:
 
@@ -95,17 +95,17 @@ Everything above is historical. Re-verify time-sensitive state before relying on
 
 ## 7. Workspace location, layers and backups (updated 2026-11-27)
 
-- **Working location (since 2026-11-27):** `%USERPROFILE%\Documents\PersonalProjects\streaming-capability-investigation`. This is the single main working copy and the future public repository.
+- **Working location (since 2026-11-27):** `%USERPROFILE%\Documents\PersonalProjects\streaming-capability-investigation`. This is the single main working copy and, since 2026-11-27, a public GitHub repository. The local folder is the master copy: GitHub shows only what the user has committed and pushed.
 - **History of the location:**
   - The workspace began in `%USERPROFILE%\streaming-audit`.
   - On 2026-11-26 it was copied to `%USERPROFILE%\Documents\PersonalProjects\streaming-audit`, verified by hash comparison (62 identical files) [MEASURED]. The first folder was renamed `…_SUPERSEDED_2026-11-26` and retired [USER].
   - On 2026-11-27 it was copied here, with the new name. Both copies (the tracked layer and `private/originals/`) were verified hash-identical to the source (63 files each) [MEASURED].
-  - The 2026-11-26 working copy is now superseded too and must not be edited. Retiring it is the user's decision.
+  - The 2026-11-26 working copy is now superseded too and must not be edited. Retiring it is the user's decision. On 2026-11-27, after publication, it still existed under its original name `streaming-audit` [USER: terminal listing]. It contains its own outdated `CLAUDE.md`, so a Claude Code session opened there would follow old instructions. Renaming it, for example to `streaming-audit_SUPERSEDED_2026-11-27`, has been recommended [RECOMMENDATION].
 - **Two layers (2026-11-27):**
   - **Tracked layer** (everything except `private/`): privacy-reviewed and publishable. A few values are withheld; `docs/PUBLIC-RELEASE-NOTES.md` lists them by category.
   - **`private/`** (git-ignored, local only): an exact 1:1 copy of the pre-publication workspace in `private/originals/`, the redaction map, the per-file manifest and the push instructions. Read it when an unredacted value is needed; never copy its values into tracked files.
 - **Backups:** private backups exist outside the repository [USER]. They predate the 2026-11-26/27 changes and contain unredacted material; at least one is cloud-synced. A copy on a separate device is **planned, not yet done**. Details are recorded only in `private/` (local).
-- **Old-location references:** `RESUME-FULL-INVESTIGATION.md` and `12-manual-preparation-checklist.md` §E name the first location (with the user name replaced by `%USERPROFILE%` in the tracked layer). They are historical; use the current location.
+- **Old-location references:** `RESUME-FULL-INVESTIGATION.md` and `12-manual-preparation-checklist.md` §E name the first location (with the user name replaced by `%USERPROFILE%` in the tracked layer). They are historical; use the current location. Both files carry dated location notes. Since 2026-11-27 the note in `RESUME-FULL-INVESTIGATION.md` also sits inside the part that gets pasted, so a resumed session receives it.
 
 ## 8. Intended order of upcoming work (user, 2026-11-27)
 
@@ -115,12 +115,18 @@ The user's list uses its own numbers, including two items numbered 3. **Refer to
 
 | Order | User's 2026-11-27 list | Register task (§1) |
 |---|---|---|
-| 1 | Task 1: make every file accurate, current and understandable to newcomers | Documentation accuracy and beginner-readiness review (**complete**) |
-| 2 | Task 2: prepare a public GitHub repository, including renaming it | Task 3 — public GitHub repository preparation (**content prepared 2026-11-27; push by the user**) |
+| 1 | Task 1: make every file accurate, current and understandable to newcomers | Documentation accuracy and beginner-readiness review (**complete**, two passes) |
+| 2 | Task 2: prepare a public GitHub repository, including renaming it | Task 3 — public GitHub repository preparation (**complete; published 2026-11-27**) |
 | 3 | Task 3: pre-stream checker, in a separate repository | Task 2 — pre-stream readiness checker |
 | 4 | Task 3 (second): 2-minute OBS test with the new GPU setting | Informal OBS test with the NVIDIA GPU preference |
 | 5 | Task 4: separate engineering side project, in a separate repository | Separate engineering project (name to be decided) |
 | 6 | Task 5: resume and complete the full investigation | Comprehensive streaming investigation |
+
+**Restated after publication (2026-11-27) [USER].** The user repeated the same list and order. Items 1 and 2 are done. Items 3–6 are **noted only**: the user will return to each one and asked that no prompt be prepared for them in advance.
+- **Pre-stream checker:** a script, prompt or both, runnable from Anaconda Prompt, PowerShell, Command Prompt and/or Claude Code before every stream, in a separate repository.
+- **OBS test:** a ~2-minute test with the new GPU setting; the user reports the lag numbers to Claude Code.
+- **Engineering project:** the user will supply context, ideas and documents from other conversations first.
+- **Investigation:** resumed through `RESUME-FULL-INVESTIGATION.md`.
 
 **Consequences of this order [EST]:**
 - The repository would be published while the investigation is still paused. Its README must then say clearly that the work is in progress (done 2026-11-27).

@@ -1,6 +1,7 @@
 # Task 3: Public GitHub Repository Preparation
 
-**Status:** **CONTENT PREPARED (2026-11-27).** Git setup and the push are pending and are done **manually by the user**. Completion record: §5.
+**Status:** **COMPLETE — PUBLISHED (2026-11-27).** Content record: §5. Publication record: §6.
+*(Earlier status on 2026-11-27, kept for history: "CONTENT PREPARED. Git setup and the push are pending and are done manually by the user.")*
 *(Original status, kept for history: "DEFERRED — not started. The workspace is NOT safe to publish. This file records the purpose, scope and boundaries only. Do not audit, sanitize, initialize Git or publish without an explicit request.")*
 
 ## 1. Purpose
@@ -87,3 +88,24 @@ Locations only; the details are in `docs/OPEN-ITEMS.md` §6.
 **Not done (by decision):** `git init`, commits, remotes and the push (the user, manually); renaming individual files (would break cross-references; the only candidate, `tonight-stream-notes.txt`, is explained in `docs/START-HERE.md` §7); deleting the old folders or backups (the user's decision).
 
 **Publishing later updates:** before every push, re-run the staged-file checks in `private/GIT-PUSH-INSTRUCTIONS.md`.
+
+## 6. Publication record (2026-11-27)
+
+The user did every step by hand, in Git Bash. Claude ran no Git commands; it reviewed the pasted terminal output at each step [USER/CHAT].
+
+1. **GitHub email privacy:** "Keep my email addresses private" and "Block command line pushes that expose my email" turned on [SCREENSHOT].
+2. **`git init -b main`;** the commit author name and GitHub noreply email were set for this repository only. A check confirmed the noreply address.
+3. **Ignore check:** `git check-ignore` matched both test paths under `private/` to the `.gitignore` rule. `git status --ignored` listed `private/` as the only ignored entry. No `.claude/` folder existed.
+4. **Staged-file checks:**
+   - 68 files were staged, the expected count, and the full list was reviewed.
+   - No path under `private/` or `.claude/` was staged.
+   - The search for withheld values, the email-address search and the recording/archive search all printed nothing. They were re-run with `--no-pager` after the first run's output was cut off by Git's pager.
+5. **Commit:** `5acdcdb` "Initial public release", 68 files. The author was confirmed as the noreply address.
+6. **Repository:** created on GitHub as public, with no README, `.gitignore` or license added there. It was then pushed.
+7. **Confirmation:** the local `origin/main` reference equals `5acdcdb` [MEASURED: read from `.git/refs`, without running Git].
+
+**Lessons, recorded in the local push guide:**
+- The guide's commands were written for PowerShell. Git Bash needs equivalents: `$USERNAME` for `$env:USERNAME`, `wc -l` for `.Count`, `grep -E` for `Select-String`.
+- Git's pager can hide output, so run the checks with `git --no-pager`.
+
+**After publication:** the second documentation review (`CURRENT-STATUS.md` §1) changed tracked files. They reach GitHub with the user's next commit and push (`private/GIT-PUSH-INSTRUCTIONS.md` Part G for Git Bash, Part E for PowerShell).
